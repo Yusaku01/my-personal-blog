@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import http from 'node:http';
 import test from 'node:test';
 
-import { JSDOM } from 'jsdom';
+import { Window } from 'happy-dom';
 import remarkLinkCard from '../src/lib/remark/remarkLinkCard.ts';
 
 const startServer = async (handler) => {
@@ -64,7 +64,9 @@ test('escapes Open Graph image URLs before inserting link-card HTML attributes',
     await remarkLinkCard({ shortenUrl: true })(tree);
 
     const html = tree.children[0].value;
-    const fragment = JSDOM.fragment(html);
+    const template = new Window().document.createElement('template');
+    template.innerHTML = html;
+    const fragment = template.content;
     const image = fragment.querySelector('.rlc-image');
     const title = fragment.querySelector('.rlc-title');
 
