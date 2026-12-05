@@ -17,16 +17,16 @@
     "test": "pnpm run test:node && pnpm run test:unit",
     "test:node": "node --test tests/*.test.mjs",
     "test:unit": "vitest run",
-    "lint": "eslint . --ext .js,.jsx,.ts,.tsx,.astro,.css",
-    "lint:fix": "eslint . --ext .js,.jsx,.ts,.tsx,.astro,.css --fix",
+    "lint": "oxlint --deny-warnings",
+    "lint:fix": "oxlint --fix",
     "lint:deps": "knip",
     "lint:text": "pnpm run lint:text:blog",
     "lint:text:blog": "node scripts/lint-blog-text.mjs",
     "lint:text:blog:tech": "node scripts/lint-blog-text.mjs --scope tech",
     "lint:text:blog:diary": "node scripts/lint-blog-text.mjs --scope diary",
     "lint:text:ci": "node scripts/lint-blog-text.mjs",
-    "format": "prettier --write .",
-    "format:check": "prettier --check .",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
     "generate-ogp": "node scripts/build-ogp.js",
     "build:with-ogp": "pnpm run generate-ogp && pnpm run build",
     "build:cloudflare": "pnpm run build:with-ogp",
@@ -57,25 +57,15 @@
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
-    "@eslint/css": "2.0.1",
-    "@eslint/eslintrc": "3.3.7",
-    "@eslint/js": "10.0.1",
+    "@astrojs/compiler-rs": "0.5.3",
     "@phosphor-icons/core": "2.1.1",
     "@types/hast": "3.0.5",
     "@types/node": "26.6.11",
-    "@typescript-eslint/eslint-plugin": "8.74.0",
-    "@typescript-eslint/parser": "8.74.0",
-    "astro-eslint-parser": "3.2.0",
-    "eslint": "10.15.0",
-    "eslint-config-prettier": "10.1.8",
-    "eslint-plugin-astro": "3.2.1",
-    "eslint-plugin-jsx-a11y": "6.10.2",
-    "eslint-plugin-prettier": "5.5.7",
     "jsdom": "31.0.1",
     "knip": "6.48.0",
     "lint-staged": "17.6.2",
-    "prettier": "3.10.1",
-    "prettier-plugin-astro": "0.14.1",
+    "oxfmt": "0.81.0",
+    "oxlint": "1.96.0",
     "rehype-stringify": "10.0.1",
     "remark-parse": "11.0.0",
     "remark-rehype": "11.1.2",
@@ -97,12 +87,12 @@
     "pre-push": "pnpm run format:check && pnpm run lint"
   },
   "lint-staged": {
-    "*.{js,jsx,ts,tsx,astro}": [
-      "prettier --write",
-      "eslint --cache --fix"
+    "*.{js,jsx,ts,tsx,mjs,cjs,astro}": [
+      "oxfmt --no-error-on-unmatched-pattern",
+      "oxlint --fix"
     ],
     "*.{md,css,json}": [
-      "prettier --write"
+      "oxfmt --no-error-on-unmatched-pattern"
     ]
   },
   "description": "このプロジェクトは、Astroを使用して構築された個人ブログサイトです。",
