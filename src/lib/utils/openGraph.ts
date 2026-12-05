@@ -11,7 +11,7 @@ export type OpenGraphData = {
 
 const META_TAG_PATTERN = /<meta\b((?:[^>"']|"[^"]*"|'[^']*')*)>/gi;
 const ATTRIBUTE_PATTERN = /([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
-const TITLE_PATTERN = /<title\b[^>]*>([\s\S]*?)<\/title>/i;
+const TITLE_PATTERN = /<title\b[^>]*>([\s\S]*?)<\/title>/gi;
 const CHARSET_PATTERN = /charset\s*=\s*["']?([\w-]+)/i;
 
 const NON_METADATA_MARKUP_PATTERN =
@@ -19,7 +19,19 @@ const NON_METADATA_MARKUP_PATTERN =
 const HTML_CONTENT_TYPE_PATTERN = /^\s*(?:text\/html|application\/xhtml\+xml)\b/i;
 const MAX_HTML_BYTES = 2 * 1024 * 1024;
 
-const stripNonMetadataMarkup = (html: string) => html.replace(NON_METADATA_MARKUP_PATTERN, '');
+type TextRange = { start: number; end: number };
+
+const findNonMetadataRanges = (html: string): TextRange[] =>
+  Array.from(html.matchAll(NON_METADATA_MARKUP_PATTERN), (match) => ({
+    start: match.index,
+    end: match.index + match[0].length,
+  }));
+
+const isInsideAnyRange = (position: number, ranges: TextRange[]) =>
+  ranges.some(({ start, end }) => position >= start && position < end);
+
+const matchOutsideRanges = (html: string, pattern: RegExp, ranges: TextRange[]) =>
+  Array.from(html.matchAll(pattern)).filter((match) => !isInsideAnyRange(match.index, ranges));
 
 const normalizeText = (value: string | undefined) => {
   const normalized = value ? decodeHTML(value).replace(/\s+/g, ' ').trim() : '';
@@ -39,10 +51,10 @@ const parseAttributes = (attributeSource: string) => {
   return attributes;
 };
 
-const collectFirstMetaContentByKey = (html: string) => {
+const collectFirstMetaContentByKey = (html: string, ignoredRanges: TextRange[]) => {
   const metaContent = new Map<string, string>();
 
-  for (const [, attributeSource] of html.matchAll(META_TAG_PATTERN)) {
+  for (const [, attributeSource] of matchOutsideRanges(html, META_TAG_PATTERN, ignoredRanges)) {
     const attributes = parseAttributes(attributeSource);
     const key = (attributes.get('property') ?? attributes.get('name'))?.toLowerCase();
     const content = normalizeText(attributes.get('content'));
@@ -67,9 +79,9 @@ const resolveUrl = (value: string | undefined, baseUrl: string | undefined) => {
   }
 };
 
-export const parseOpenGraph = (rawHtml: string, baseUrl?: string): OpenGraphData => {
-  const html = stripNonMetadataMarkup(rawHtml);
-  const meta = collectFirstMetaContentByKey(html);
+export const parseOpenGraph = (html: string, baseUrl?: string): OpenGraphData => {
+  const ignoredRanges = findNonMetadataRanges(html);
+  const meta = collectFirstMetaContentByKey(html, ignoredRanges);
   const pick = (...keys: string[]) => {
     for (const key of keys) {
       const value = meta.get(key);
@@ -87,7 +99,9 @@ export const parseOpenGraph = (rawHtml: string, baseUrl?: string): OpenGraphData
   );
 
   return {
-    title: pick('og:title', 'twitter:title') ?? normalizeText(html.match(TITLE_PATTERN)?.[1]),
+    title:
+      pick('og:title', 'twitter:title') ??
+      normalizeText(matchOutsideRanges(html, TITLE_PATTERN, ignoredRanges)[0]?.[1]),
     description: pick('og:description', 'twitter:description', 'description'),
     image: imageUrl ? { url: imageUrl, alt: pick('og:image:alt', 'twitter:image:alt') } : undefined,
   };
