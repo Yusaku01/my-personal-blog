@@ -156,7 +156,6 @@ export default defineConfig({
     },
     ssr: {
       external: ['fs/promises', 'path', 'node:fs/promises', 'node:path'],
-      noExternal: ['date-fns'],
     },
   },
 });
