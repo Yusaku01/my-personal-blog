@@ -2,6 +2,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import css from '@eslint/css';
+import tsParser from '@typescript-eslint/parser';
+import eslintPluginAstro from 'eslint-plugin-astro';
 
 const require = createRequire(import.meta.url);
 
@@ -45,7 +47,6 @@ export default [
       extends: [
         'eslint:recommended',
         'plugin:@typescript-eslint/recommended',
-        'plugin:astro/recommended',
         'plugin:jsx-a11y/recommended',
         'prettier',
       ],
@@ -64,23 +65,6 @@ export default [
       },
       overrides: [
         {
-          files: ['*.astro'],
-          parser: 'astro-eslint-parser',
-          parserOptions: {
-            parser: '@typescript-eslint/parser',
-            extraFileExtensions: ['.astro'],
-          },
-          rules: {
-            'astro/no-set-html-directive': 'error',
-            '@typescript-eslint/no-unused-vars': 'off',
-            'jsx-a11y/html-has-lang': 'off',
-            // eslint-plugin-jsx-a11y が Astro lint 時に minimatch 互換で落ちるため無効化
-            'jsx-a11y/label-has-associated-control': 'off',
-            // Prettierのルールを緩和
-            'prettier/prettier': 'warn',
-          },
-        },
-        {
           files: ['src/env.d.ts'],
           rules: {
             '@typescript-eslint/triple-slash-reference': 'off',
@@ -93,4 +77,41 @@ export default [
       ...config,
       ignores: [...(config.ignores ?? []), '**/*.css'],
     })),
+  ...eslintPluginAstro.configs.recommended,
+  {
+    files: ['**/*.astro'],
+    languageOptions: {
+      parserOptions: {
+        parser: tsParser,
+        extraFileExtensions: ['.astro'],
+      },
+    },
+    rules: {
+      'astro/no-set-html-directive': 'error',
+      '@typescript-eslint/no-unused-vars': 'off',
+      'jsx-a11y/html-has-lang': 'off',
+      // eslint-plugin-jsx-a11y が Astro lint 時に minimatch 互換で落ちるため無効化
+      'jsx-a11y/label-has-associated-control': 'off',
+      // Prettierのルールを緩和
+      'prettier/prettier': 'warn',
+    },
+  },
+  {
+    files: ['src/pages/**/*.astro'],
+    rules: {
+      // 既存ページで `export const transition` を宣言しているためページ配下では無効化
+      'astro/no-exports-from-components': 'off',
+    },
+  },
+  {
+    files: ['**/*.astro/*.js', '**/*.astro/*.ts'],
+    languageOptions: {
+      parserOptions: {
+        project: null,
+      },
+    },
+    rules: {
+      'prettier/prettier': 'off',
+    },
+  },
 ];

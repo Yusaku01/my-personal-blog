@@ -175,6 +175,7 @@ const gaId = 'G-WPLPNTMQPG';
         window.__sakuAnalyticsInitialized = true;
         window.dataLayer = window.dataLayer || [];
         window.gtag = function () {
+          // eslint-disable-next-line prefer-rest-params -- gtag.js requires pushing the Arguments object
           window.dataLayer.push(arguments);
         };
         window.gtag('js', new Date());

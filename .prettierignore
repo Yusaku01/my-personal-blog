@@ -1,5 +1,6 @@
 src/content/blog/*
 src/content/profile/*
+.agents/skills/modern-web-guidance/*
 environment.md
 migrations/*.sql
 pnpm-lock.yaml
