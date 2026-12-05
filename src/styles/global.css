@@ -71,7 +71,6 @@ img {
   margin-block: 1.5rem;
 }
 
-/* Node surfaces own their borders; group hosts still need to override the reset. */
 .prose flow-diagram flow-group {
   border: 1px solid var(--flow-group-border, rgb(255 255 255 / 0.4));
 }
@@ -118,7 +117,6 @@ html.dark .prose .rlc-container:hover {
   display: -webkit-box;
   font-size: 1rem;
   font-weight: 600;
-  /* eslint-disable-next-line css/use-baseline -- -webkit-line-clamp provides the fallback. */
   line-clamp: 2;
   overflow: hidden;
   -webkit-box-orient: vertical;
@@ -133,7 +131,6 @@ html.dark .prose .rlc-title {
   color: rgb(75 85 99);
   display: -webkit-box;
   font-size: 0.875rem;
-  /* eslint-disable-next-line css/use-baseline -- -webkit-line-clamp provides the fallback. */
   line-clamp: 2;
   overflow: hidden;
   -webkit-box-orient: vertical;
@@ -248,7 +245,6 @@ html.dark .primary-link {
   margin-left: 0.25rem;
 }
 
-/* Markdown-generated footnote headings remain available to assistive technology. */
 .sr-only {
   position: absolute;
   width: 1px;
@@ -256,7 +252,6 @@ html.dark .primary-link {
   padding: 0;
   margin: -1px;
   overflow: hidden;
-  /* eslint-disable-next-line css/use-baseline -- Preserves clipping for Markdown-generated screen-reader labels. */
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border-width: 0;

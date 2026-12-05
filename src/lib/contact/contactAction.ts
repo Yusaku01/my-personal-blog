@@ -2,7 +2,6 @@ import { z } from 'astro/zod';
 import { ContactSubmissionError } from './contactService';
 import type { ContactSubmissionInput } from './types';
 
-// Contact Form Schema
 const contactFormSchema = z.object({
   name: z
     .string()

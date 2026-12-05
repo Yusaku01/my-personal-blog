@@ -12,20 +12,17 @@ const currentYear = new Date().getFullYear();
 const { pathname } = Astro.url;
 const { locale = getLocaleFromPathname(pathname) } = Astro.props as { locale?: Locale };
 
-// ヘッダーと同じナビゲーションアイテムを定義
 const navItems = navItemsForLocale(locale);
 const languageItems = [
   { locale: 'ja' as const, href: getLanguageSwitchHref(pathname, 'ja', Astro.url.search) },
   { locale: 'en' as const, href: getLanguageSwitchHref(pathname, 'en', Astro.url.search) },
 ];
 
-// サイトマップへのリンクを追加
 const footerLinks = navItems;
 ---
 
 <footer class="site-footer">
   <div class="footer-container">
-    <!-- フッターナビゲーション -->
     <div class="footer-navigation">
       <nav aria-label={locale === 'ja' ? 'フッターナビゲーション' : 'Footer navigation'}>
         <ul class="footer-links">
@@ -65,7 +62,6 @@ const footerLinks = navItems;
       </nav>
     </div>
 
-    <!-- SNSアイコン -->
     <div class="footer-socials">
       <SocialIcons
         variant="minimal"
@@ -74,7 +70,6 @@ const footerLinks = navItems;
       />
     </div>
 
-    <!-- コピーライト -->
     <div class="footer-copyright">
       <small>&copy; {currentYear} SAKUSPACE. All rights reserved.</small>
     </div>

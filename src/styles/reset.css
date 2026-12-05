@@ -41,11 +41,9 @@ html,
   -webkit-text-size-adjust: 100%;
   -moz-tab-size: 4;
   tab-size: 4;
-  /* eslint-disable css/use-baseline -- Retains the existing generic font stack with explicit fallbacks. */
   font-family:
     ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
     'Noto Color Emoji';
-  /* eslint-enable css/use-baseline */
   font-feature-settings: normal;
   font-variation-settings: normal;
   -webkit-tap-highlight-color: transparent;
@@ -90,11 +88,9 @@ code,
 kbd,
 samp,
 pre {
-  /* eslint-disable css/use-baseline -- Retains the existing monospace stack with explicit fallbacks. */
   font-family:
     ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New',
     monospace;
-  /* eslint-enable css/use-baseline */
   font-feature-settings: normal;
   font-variation-settings: normal;
   font-size: 1em;
@@ -229,7 +225,6 @@ dialog {
 }
 
 textarea {
-  /* eslint-disable-next-line css/use-baseline -- Unsupported browsers retain their native textarea behavior. */
   resize: vertical;
 }
 

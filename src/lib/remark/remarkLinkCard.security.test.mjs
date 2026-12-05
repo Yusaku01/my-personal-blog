@@ -74,7 +74,6 @@ test('escapes Open Graph image URLs before inserting link-card HTML attributes',
     assert(title);
     assert.equal(title.textContent, 'AT&T <Title>');
     assert.equal(image.getAttribute('onerror'), null);
-    // The quote stays inside the URL (escaped or percent-encoded), never closing the attribute.
     assert.match(image.getAttribute('src'), /^https:\/\/cdn\.example\.test\/card\.jpg(?:"|%22)/);
     assert.doesNotMatch(html, /src="https:\/\/cdn\.example\.test\/card\.jpg" onerror=/);
   } finally {

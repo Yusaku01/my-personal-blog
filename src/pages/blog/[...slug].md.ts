@@ -18,7 +18,6 @@ export const GET: APIRoute = async ({ params }) => {
       return new Response('Not Found', { status: 404 });
     }
 
-    // Markdownコンテンツを返す
     return new Response(post.body.trim(), {
       status: 200,
       headers: {
@@ -32,7 +31,6 @@ export const GET: APIRoute = async ({ params }) => {
   }
 };
 
-// 静的パスの生成
 export async function getStaticPaths() {
   const posts = await getBlogEntriesForLocale('ja');
   return posts.map((post) => ({

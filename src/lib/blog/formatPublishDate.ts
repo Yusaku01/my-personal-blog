@@ -7,7 +7,6 @@ const dateFormatter = new Intl.DateTimeFormat('en-US', {
 });
 
 export function formatPublishDate(date: Date, style: 'numeric' | 'japanese' = 'numeric'): string {
-  // Keep the runtime's local time zone, as date-fns/format does today.
   const parts = dateFormatter.formatToParts(date);
   const year = parts.find((part) => part.type === 'year')?.value.padStart(4, '0');
   const month = parts.find((part) => part.type === 'month')?.value;

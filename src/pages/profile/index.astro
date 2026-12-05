@@ -33,7 +33,6 @@ const { Content } = await render(profileEntry);
     <div class="profile-container">
       <div class="profile-card">
         <div class="profile-card-content">
-          <!-- プロフィールヘッダー -->
           <div class="profile-header">
             <ProfileAvatar
               locale={locale}
@@ -43,14 +42,12 @@ const { Content } = await render(profileEntry);
               loading="eager"
               fetchpriority="high"
             />
-            <!-- 名前と肩書き -->
             <div class="profile-identity">
               <p class="profile-name">{profile.name}</p>
               <p class="profile-role">{profile.role}</p>
             </div>
           </div>
 
-          <!-- 自己紹介セクション -->
           <ProfileSection title={uiText.profile.aboutTitle[locale]}>
             <div class="profile-about">
               <Content />

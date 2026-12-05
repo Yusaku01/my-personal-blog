@@ -134,12 +134,10 @@ SOFTWARE.
   margin-bottom: 1.25em;
   padding-inline-start: 1.625em;
 }
-/* eslint-disable-next-line css/use-baseline -- Retains existing marker colors; unsupported browsers use their default markers. */
 :is(.prose) :where(ol > li):not(:where([class~='not-prose'], [class~='not-prose'] *))::marker {
   font-weight: 400;
   color: var(--prose-counters);
 }
-/* eslint-disable-next-line css/use-baseline -- Retains existing marker colors; unsupported browsers use their default markers. */
 :is(.prose) :where(ul > li):not(:where([class~='not-prose'], [class~='not-prose'] *))::marker {
   color: var(--prose-bullets);
 }

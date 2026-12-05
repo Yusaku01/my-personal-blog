@@ -20,7 +20,6 @@ const languageItems = [
   { locale: 'en' as const, href: getLanguageSwitchHref(pathname, 'en', Astro.url.search) },
 ];
 
-// アクティブなリンクかどうかを判定する関数
 const isActiveLink = (href: string) => {
   return pathname === href || pathname.startsWith(href + '/');
 };
@@ -35,7 +34,6 @@ const isActiveLink = (href: string) => {
       </a>
 
       <nav class="header-nav">
-        <!-- デスクトップナビゲーション -->
         <div class="header-desktop-links">
           {navItems.map((item) => {
             const isActive = isActiveLink(item.href);
@@ -74,7 +72,6 @@ const isActiveLink = (href: string) => {
           ))}
         </div>
 
-        <!-- モバイルメニューボタン -->
         <button
           id="menuButton"
           type="button"
@@ -90,7 +87,6 @@ const isActiveLink = (href: string) => {
     </div>
   </div>
 
-  <!-- モバイルメニュー -->
   <div
     id="mobileMenu"
     class="mobile-menu"
@@ -380,31 +376,28 @@ const isActiveLink = (href: string) => {
   .nav-link {
     color: var(--header-color);
     padding: 0.5rem 1rem;
-    position: relative; /* Needed for absolute positioning of ::after */
-    transition: color 0.3s; /* Optional: Keep color transition */
+    position: relative;
+    transition: color 0.3s;
   }
 
-  /* Base style for the underline */
   .nav-link::after {
     content: '';
     position: absolute;
     left: 0;
-    bottom: 0; /* Adjust as needed, maybe slightly above bottom edge */
-    height: 2px; /* Underline thickness */
-    background-color: var(--header-color); /* Use theme colors */
-    transition: width 0.3s ease-out; /* Animate only width */
-    width: 0; /* Default width is 0 */
+    bottom: 0;
+    height: 2px;
+    background-color: var(--header-color);
+    transition: width 0.3s ease-out;
+    width: 0;
   }
 
-  /* Style for hoverable (non-active) links */
   .nav-link-hoverable:hover::after {
-    width: 100%; /* Expand width on hover */
+    width: 100%;
   }
 
-  /* Style for active links */
   .nav-link-active::after {
-    width: 100%; /* Always full width */
-    transition: none; /* No transition needed for active state */
+    width: 100%;
+    transition: none;
   }
 
   .mobile-menu {

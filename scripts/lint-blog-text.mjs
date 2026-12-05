@@ -7,7 +7,6 @@ const cwd = process.cwd();
 const blogDir = path.resolve(cwd, 'src/content/blog');
 const configPath = path.resolve(cwd, '.textlintrc.cjs');
 const supportedExtensions = new Set(['.md', '.mdx']);
-// The textlint presets check Japanese prose, so only Japanese articles are targets.
 const japaneseLocaleDirectory = 'ja';
 
 const parseArgs = (argv) => {
@@ -140,7 +139,6 @@ const runTextlint = ({ files, format, label }) => {
   return new Promise((resolve, reject) => {
     const child = spawn(pnpmCommand, args, {
       cwd,
-      // .textlintrc.cjs switches between the diary and tech rule sets with this variable.
       env: { ...process.env, TEXTLINT_BLOG_SCOPE: label },
       stdio: 'inherit',
     });

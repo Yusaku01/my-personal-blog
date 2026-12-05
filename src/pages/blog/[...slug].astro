@@ -52,10 +52,8 @@ const estimatedReadingTimeMinutes = getEstimatedReadingTimeMinutes(post.body ?? 
     <div class="blog-article-layout">
       <div class="blog-article-container">
         <article>
-          <!-- 1. Title -->
           <h1 class="blog-article-title">{post.data.title}</h1>
 
-          <!-- 2. Thumbnail Image -->
           {post.data.image && (
             <div class="blog-article-thumbnail">
               <Image
@@ -70,7 +68,6 @@ const estimatedReadingTimeMinutes = getEstimatedReadingTimeMinutes(post.body ?? 
             </div>
           )}
 
-          <!-- 3. Tags -->
           {post.data.tags && post.data.tags.length > 0 && (
             <div class="blog-article-tags">
               <div class="blog-article-tag-list">
@@ -81,7 +78,6 @@ const estimatedReadingTimeMinutes = getEstimatedReadingTimeMinutes(post.body ?? 
             </div>
           )}
 
-          <!-- 4. Publish Date and Reading Time -->
           <div class="blog-article-meta">
             <span class="blog-article-meta-item">
               <span
@@ -96,7 +92,6 @@ const estimatedReadingTimeMinutes = getEstimatedReadingTimeMinutes(post.body ?? 
             </span>
           </div>
 
-          <!-- 5. Content -->
           <div class="blog-article-content prose" data-blog-content>
             <Content />
           </div>
@@ -113,7 +108,6 @@ const estimatedReadingTimeMinutes = getEstimatedReadingTimeMinutes(post.body ?? 
             <img id="blog-image-modal-img" class="blog-image-modal-image" alt="" />
           </div>
 
-          <!-- SNS Share Buttons -->
           <div class="blog-article-share">
             <ShareButtons
               url={new URL(Astro.url.pathname, Astro.site).toString()}
@@ -684,7 +678,6 @@ const estimatedReadingTimeMinutes = getEstimatedReadingTimeMinutes(post.body ?? 
     opacity: 1;
   }
 
-  /* ===== Table of contents ===== */
   .toc-root {
     flex-shrink: 0;
   }
@@ -947,7 +940,6 @@ const estimatedReadingTimeMinutes = getEstimatedReadingTimeMinutes(post.body ?? 
     }
   }
 
-  /* ===== Reduced motion ===== */
   @media (prefers-reduced-motion: reduce) {
     .toc-mobile-bar,
     .toc-panel,
