@@ -80,7 +80,7 @@ jobs:
 
       - name: oxlint (fix)
         run: |
-          pnpm exec oxlint --fix ${{ steps.changes.outputs.all_changed_files }} || true
+          pnpm exec oxlint --fix --no-error-on-unmatched-pattern ${{ steps.changes.outputs.all_changed_files }} || true
 
       - name: Detect modifications
         id: diff
@@ -108,7 +108,7 @@ jobs:
         id: oxlint_check
         continue-on-error: true
         run: |
-          pnpm exec oxlint --deny-warnings ${{ steps.changes.outputs.all_changed_files }} 2>&1 | tee $RUNNER_TEMP/oxlint.out
+          pnpm exec oxlint --deny-warnings --no-error-on-unmatched-pattern ${{ steps.changes.outputs.all_changed_files }} 2>&1 | tee $RUNNER_TEMP/oxlint.out
 
       - name: Prepare failure report
         id: report
