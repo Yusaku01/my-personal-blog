@@ -7,7 +7,7 @@ export type OpenGraphData = {
   };
 };
 
-const META_TAG_PATTERN = /<meta\b(?:[^>"']|"[^"]*"|'[^']*')*>/gi;
+const META_TAG_PATTERN = /<meta\b((?:[^>"']|"[^"]*"|'[^']*')*)>/gi;
 const ATTRIBUTE_PATTERN = /([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
 const TITLE_PATTERN = /<title\b[^>]*>([\s\S]*?)<\/title>/i;
 const CHARSET_PATTERN = /charset\s*=\s*["']?([\w-]+)/i;
@@ -54,12 +54,10 @@ const normalizeText = (value: string | undefined) => {
   return normalized === '' ? undefined : normalized;
 };
 
-const parseAttributes = (tag: string) => {
+const parseAttributes = (attributeSource: string) => {
   const attributes = new Map<string, string>();
-  // Skip the tag name so it is not read as an attribute.
-  const source = tag.replace(/^<meta\b/i, '').replace(/\/?>$/, '');
 
-  for (const match of source.matchAll(ATTRIBUTE_PATTERN)) {
+  for (const match of attributeSource.replace(/\/$/, '').matchAll(ATTRIBUTE_PATTERN)) {
     const name = match[1].toLowerCase();
     if (!attributes.has(name)) {
       attributes.set(name, match[2] ?? match[3] ?? match[4] ?? '');
@@ -69,15 +67,14 @@ const parseAttributes = (tag: string) => {
   return attributes;
 };
 
-const collectMetaContent = (html: string) => {
+const collectFirstMetaContentByKey = (html: string) => {
   const metaContent = new Map<string, string>();
 
-  for (const [tag] of html.matchAll(META_TAG_PATTERN)) {
-    const attributes = parseAttributes(tag);
+  for (const [, attributeSource] of html.matchAll(META_TAG_PATTERN)) {
+    const attributes = parseAttributes(attributeSource);
     const key = (attributes.get('property') ?? attributes.get('name'))?.toLowerCase();
     const content = attributes.get('content');
 
-    // Keep the first value, as Open Graph consumers use the first declared image.
     if (key && content !== undefined && !metaContent.has(key)) {
       metaContent.set(key, content);
     }
@@ -98,9 +95,8 @@ const resolveUrl = (value: string | undefined, baseUrl: string | undefined) => {
   }
 };
 
-/** Reads Open Graph metadata, falling back to Twitter cards and standard HTML metadata. */
 export const parseOpenGraph = (html: string, baseUrl?: string): OpenGraphData => {
-  const meta = collectMetaContent(html);
+  const meta = collectFirstMetaContentByKey(html);
   const pick = (...keys: string[]) => {
     for (const key of keys) {
       const value = normalizeText(meta.get(key));
@@ -132,8 +128,7 @@ const createDecoder = (label: string | undefined) => {
   }
 };
 
-/** Decodes HTML using the charset from the response header or the document's `<meta>`. */
-const decodeHtml = (bytes: ArrayBuffer, contentType: string | null) => {
+const decodeHtmlWithDeclaredCharset = (bytes: ArrayBuffer, contentType: string | null) => {
   const headerCharset = contentType?.match(CHARSET_PATTERN)?.[1];
   if (headerCharset) {
     return createDecoder(headerCharset).decode(bytes);
@@ -156,6 +151,9 @@ export const fetchOpenGraph = async (
     throw new Error(`Failed to fetch ${url}: ${response.status}`);
   }
 
-  const html = decodeHtml(await response.arrayBuffer(), response.headers.get('content-type'));
+  const html = decodeHtmlWithDeclaredCharset(
+    await response.arrayBuffer(),
+    response.headers.get('content-type')
+  );
   return parseOpenGraph(html, response.url || url);
 };

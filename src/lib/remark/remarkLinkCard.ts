@@ -40,7 +40,6 @@ const HTML_ESCAPES: Record<string, string> = {
   "'": '&#39;',
 };
 
-// Escapes text for both element content and quoted attribute values.
 const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (char) => HTML_ESCAPES[char]);
 
 const isParagraphNode = (value: unknown): value is ParagraphNode => {
@@ -105,23 +104,29 @@ export const getParagraphUrlCandidate = (node: ParagraphNode) => {
   return URL_ONLY_PATTERN.test(child.url) ? child.url : null;
 };
 
-const pendingOpenGraphRequests = new Map<string, Promise<OpenGraphData | undefined>>();
+const inFlightOpenGraphRequests = new Map<string, Promise<OpenGraphData | undefined>>();
 
 const getOpenGraph = (targetUrl: string) => {
-  const pending = pendingOpenGraphRequests.get(targetUrl);
+  const pending = inFlightOpenGraphRequests.get(targetUrl);
   if (pending) {
     return pending;
   }
 
-  // Share only in-flight requests. Later renders still fetch fresh metadata,
-  // including after a failed request or while running the dev server.
   const request = fetchOpenGraph(targetUrl)
     .catch(() => undefined)
     .finally(() => {
-      pendingOpenGraphRequests.delete(targetUrl);
+      inFlightOpenGraphRequests.delete(targetUrl);
     });
-  pendingOpenGraphRequests.set(targetUrl, request);
+  inFlightOpenGraphRequests.set(targetUrl, request);
   return request;
+};
+
+const decodeUriOrKeep = (value: string) => {
+  try {
+    return decodeURI(value);
+  } catch {
+    return value;
+  }
 };
 
 const fetchData = async (targetUrl: string, options?: LinkCardOptions) => {
@@ -134,12 +139,7 @@ const fetchData = async (targetUrl: string, options?: LinkCardOptions) => {
   const ogImageSrc = openGraph?.image?.url ?? '';
   const ogImageAlt = openGraph?.image?.alt || title;
 
-  let displayUrl = options?.shortenUrl ? parsedUrl.hostname : targetUrl;
-  try {
-    displayUrl = decodeURI(displayUrl);
-  } catch {
-    // Keep the original value when decoding fails.
-  }
+  const displayUrl = decodeUriOrKeep(options?.shortenUrl ? parsedUrl.hostname : targetUrl);
 
   return {
     description,
@@ -224,11 +224,7 @@ const remarkLinkCard = (options?: LinkCardOptions) => {
       });
     });
 
-    try {
-      await Promise.all(transformers.map((transformer) => transformer()));
-    } catch {
-      // Keep markdown rendering resilient when metadata fetches fail.
-    }
+    await Promise.allSettled(transformers.map((transformer) => transformer()));
 
     return tree;
   };
