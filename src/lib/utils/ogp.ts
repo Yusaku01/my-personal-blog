@@ -3,9 +3,11 @@ import { parseOpenGraph } from './openGraph';
 const DEFAULT_OGP_IMAGE =
   'https://cdn.qiita.com/assets/qiita-fb-2887e7b4aad86fd8c25cea84846f2236.png';
 
-const CACHE_TTL_MS = 1000 * 60 * 60 * 24 * 7; // 7 days
+const DAY_MS = 24 * 60 * 60 * 1000;
+const CACHE_TTL_MS = 7 * DAY_MS;
 
 const IMAGE_PROXY_BASE = 'https://images.weserv.nl';
+const HOSTNAMES_UNSUPPORTED_BY_IMAGE_PROXY = new Set(['qiita-user-contents.imgix.net']);
 const OPTIMIZED_WIDTH = 600;
 const OPTIMIZED_HEIGHT = 315;
 const OPTIMIZED_QUALITY = 75;
@@ -37,36 +39,25 @@ function isCacheEntryFresh(entry: OgpCacheEntry): boolean {
 }
 
 function createOptimizedImageUrl(originalUrl: string): string {
-  try {
-    const targetUrl = new URL(originalUrl);
-
-    // Qiita imgix URLs have complex nested encoding that breaks parameter modification
-    // Return original URL to avoid 403 errors and parameter inconsistency
-    if (targetUrl.hostname === 'qiita-user-contents.imgix.net') {
-      return originalUrl;
-    }
-
-    const hostWithPort = targetUrl.port
-      ? `${targetUrl.hostname}:${targetUrl.port}`
-      : targetUrl.hostname;
-    const protocolPrefix = targetUrl.protocol === 'https:' ? 'ssl:' : '';
-
-    // images.weserv.nl expects scheme-less URLs, with an "ssl:" prefix to proxy HTTPS sources
-    const proxiedPath = `${protocolPrefix}${hostWithPort}${targetUrl.pathname}${targetUrl.search}`;
-    const params = new URLSearchParams({
-      url: proxiedPath,
-      w: String(OPTIMIZED_WIDTH),
-      h: String(OPTIMIZED_HEIGHT),
-      fit: 'cover',
-      we: 'true',
-      q: String(OPTIMIZED_QUALITY),
-    });
-
-    return `${IMAGE_PROXY_BASE}/?${params.toString()}`;
-  } catch {
-    // If URL parsing fails, fall back to the original URL
+  if (!URL.canParse(originalUrl)) {
     return originalUrl;
   }
+
+  const targetUrl = new URL(originalUrl);
+  if (HOSTNAMES_UNSUPPORTED_BY_IMAGE_PROXY.has(targetUrl.hostname)) {
+    return originalUrl;
+  }
+
+  const params = new URLSearchParams({
+    url: targetUrl.href,
+    w: String(OPTIMIZED_WIDTH),
+    h: String(OPTIMIZED_HEIGHT),
+    fit: 'cover',
+    we: 'true',
+    q: String(OPTIMIZED_QUALITY),
+  });
+
+  return `${IMAGE_PROXY_BASE}/?${params.toString()}`;
 }
 
 export async function getOGPImage(url: string): Promise<string> {
