@@ -1,3 +1,4 @@
+import type { Font, FontWeight } from 'satori';
 import { describe, expect, it, vi } from 'vitest';
 import {
   basicPages,
@@ -9,7 +10,7 @@ import {
   normalizeTitle,
   resolveFontDir,
   runBuildOgp,
-} from './build-ogp-core.js';
+} from './build-ogp-core.ts';
 
 function createParser(chunks: string[]) {
   return {
@@ -24,7 +25,7 @@ function createLogger() {
   };
 }
 
-function createFont(name = 'Zen Kaku Gothic New', data = 'font', weight = 400) {
+function createFont(name = 'Zen Kaku Gothic New', data = 'font', weight: FontWeight = 400): Font {
   return {
     name,
     data: Buffer.from(data),
@@ -41,12 +42,12 @@ describe('normalizeTitle', () => {
 
 describe('getPreviewTarget', () => {
   it('returns null when preview mode is not requested', () => {
-    expect(getPreviewTarget(['node', 'scripts/build-ogp.js'])).toBeNull();
+    expect(getPreviewTarget(['node', 'scripts/build-ogp.ts'])).toBeNull();
   });
 
   it('returns a normalized preview target', () => {
     expect(
-      getPreviewTarget(['node', 'scripts/build-ogp.js', '--preview', '  Preview   Title  '])
+      getPreviewTarget(['node', 'scripts/build-ogp.ts', '--preview', '  Preview   Title  '])
     ).toEqual({
       slug: 'preview',
       filename: 'preview',
@@ -57,14 +58,14 @@ describe('getPreviewTarget', () => {
 
   it('marks preview targets as basic pages when requested', () => {
     expect(
-      getPreviewTarget(['node', 'scripts/build-ogp.js', '--preview', 'Preview Title', '--basic'])
+      getPreviewTarget(['node', 'scripts/build-ogp.ts', '--preview', 'Preview Title', '--basic'])
     ).toMatchObject({
       isBasicPage: true,
     });
   });
 
   it('throws when preview mode is missing a title', () => {
-    expect(() => getPreviewTarget(['node', 'scripts/build-ogp.js', '--preview'])).toThrow(
+    expect(() => getPreviewTarget(['node', 'scripts/build-ogp.ts', '--preview'])).toThrow(
       'Preview title is missing. Use --preview "Title"'
     );
   });
@@ -93,26 +94,26 @@ describe('createOgpElement', () => {
       }
     );
 
-    expect(element.type).toBe('div');
-    expect(element.props.style.width).toBe('1200px');
-    expect(element.props.children).toHaveLength(2);
-
-    const [titleNode, brandNode] = element.props.children;
-    expect(titleNode.type).toBe('div');
-    expect(titleNode.props.children).toHaveLength(3);
-    expect(titleNode.props.style).toMatchObject({
-      textAlign: 'left',
-      justifyContent: 'flex-start',
-    });
-    expect(brandNode).toEqual({
+    expect(element).toMatchObject({
       type: 'div',
       props: {
-        style: expect.objectContaining({
-          position: 'absolute',
-          bottom: '40px',
-          right: '40px',
-        }),
-        children: 'SAKUSPACE',
+        style: { width: '1200px' },
+        children: [
+          {
+            type: 'div',
+            props: {
+              children: [{}, {}, {}],
+              style: { textAlign: 'left', justifyContent: 'flex-start' },
+            },
+          },
+          {
+            type: 'div',
+            props: {
+              style: { position: 'absolute', bottom: '40px', right: '40px' },
+              children: 'SAKUSPACE',
+            },
+          },
+        ],
       },
     });
   });
@@ -370,7 +371,7 @@ describe('runBuildOgp', () => {
     ]);
 
     const result = await runBuildOgp({
-      argv: ['node', 'scripts/build-ogp.js', '--preview', ' Preview Title '],
+      argv: ['node', 'scripts/build-ogp.ts', '--preview', ' Preview Title '],
       outputDir: '/virtual/output',
       mkdirImpl,
       writeFileImpl,
@@ -413,7 +414,7 @@ describe('runBuildOgp', () => {
     ]);
 
     const result = await runBuildOgp({
-      argv: ['node', 'scripts/build-ogp.js'],
+      argv: ['node', 'scripts/build-ogp.ts'],
       outputDir: '/virtual/output',
       mkdirImpl,
       writeFileImpl,

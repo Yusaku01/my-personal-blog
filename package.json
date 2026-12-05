@@ -27,7 +27,7 @@
     "lint:text:ci": "node scripts/lint-blog-text.mjs",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
-    "generate-ogp": "node scripts/build-ogp.js",
+    "generate-ogp": "node scripts/build-ogp.ts",
     "build:with-ogp": "pnpm run generate-ogp && pnpm run build",
     "build:cloudflare": "pnpm run build:with-ogp",
     "analyze": "ANALYZE=true astro build",

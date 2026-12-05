@@ -2,37 +2,42 @@ import { readFile, readdir, mkdir, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import satori from 'satori';
+import satori, { type Font } from 'satori';
 import { Resvg } from '@resvg/resvg-js';
 import { loadDefaultJapaneseParser } from 'budoux';
 import { parse as parseYaml } from 'yaml';
 
-/**
- * @typedef {{ type: string; props: Record<string, any> & { children?: any } }} OgpNode
- * @typedef {{ parse(text: string): string[] }} TitleParser
- * @typedef {{ title: string; isBasicPage: boolean }} OgpCardTarget
- * @typedef {{ slug: string; filename: string; title: string; isBasicPage: boolean }} OgpTarget
- * @typedef {{ name: string; data: Buffer | Uint8Array; weight: number; style: string }} FontDefinition
- * @typedef {{ name: string; isFile(): boolean; isDirectory?(): boolean }} BlogDirEntry
- * @typedef {{ data: Record<string, unknown> }} FrontmatterResult
- * @typedef {{ log?: (...args: unknown[]) => void; error?: (...args: unknown[]) => void }} Logger
- * @typedef {(directory: string) => Promise<string[]>} FontDirReader
- * @typedef {(directory: string, options: { withFileTypes: true }) => Promise<BlogDirEntry[]>} BlogDirReader
- * @typedef {(filePath: string) => Promise<Buffer | Uint8Array>} BinaryFileReader
- * @typedef {(filePath: string, encoding: 'utf-8') => Promise<string>} TextFileReader
- * @typedef {(id: string) => string} PackageResolver
- * @typedef {(source: string) => FrontmatterResult} FrontmatterParser
- */
+type OgpStyle = Record<string, string | number>;
+type OgpChild = OgpNode | string;
+type OgpNode = {
+  type: string;
+  props: { style?: OgpStyle; key?: string; children?: OgpChild | OgpChild[] };
+};
+type TitleParser = { parse(text: string): string[] };
+type OgpCardTarget = { title: string; isBasicPage: boolean };
+type OgpTarget = OgpCardTarget & { slug: string; filename: string };
+type FontDefinition = Font;
+type BlogDirEntry = { name: string; isFile(): boolean; isDirectory?(): boolean };
+type FrontmatterResult = { data: Record<string, unknown> };
+type Logger = { log: (...args: unknown[]) => void; error: (...args: unknown[]) => void };
+type FontDirReader = (directory: string) => Promise<string[]>;
+type BlogDirReader = (
+  directory: string,
+  options: { withFileTypes: true }
+) => Promise<BlogDirEntry[]>;
+type BinaryFileReader = (filePath: string) => Promise<Buffer>;
+type TextFileReader = (filePath: string, encoding: 'utf-8') => Promise<string>;
+type PackageResolver = (id: string) => string;
+type FrontmatterParser = (source: string) => FrontmatterResult;
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const FRONTMATTER_PATTERN = /^\uFEFF?---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/;
 
-/** @type {FrontmatterParser} */
-const parseFrontmatter = (source) => {
+const parseFrontmatter: FrontmatterParser = (source) => {
   const match = source.match(FRONTMATTER_PATTERN);
   const data = match ? parseYaml(match[1]) : undefined;
-  return { data: data && typeof data === 'object' ? data : {} };
+  return { data: data && typeof data === 'object' ? (data as Record<string, unknown>) : {} };
 };
 const projectRoot = path.join(__dirname, '..');
 const defaultContentDir = path.join(projectRoot, 'src', 'content', 'blog');
@@ -44,7 +49,7 @@ const HEIGHT = 630;
 
 const defaultParser = loadDefaultJapaneseParser();
 
-export const basicPages = [
+export const basicPages: OgpTarget[] = [
   { slug: 'index', filename: 'default', title: 'SAKUSPACE', isBasicPage: true },
   { slug: 'blog', filename: 'blog', title: 'BLOG', isBasicPage: true },
   {
@@ -70,18 +75,18 @@ export const basicPages = [
   { slug: 'contact', filename: 'contact', title: 'CONTACT', isBasicPage: true },
 ];
 
-export function normalizeTitle(title) {
+export function normalizeTitle(title: string): string {
   return title.replace(/\s+/g, ' ').trim();
 }
 
-/**
- * @param {string} type
- * @param {Record<string, any>} [props]
- * @param {...any} children
- * @returns {OgpNode}
- */
-export function createNode(type, props = {}, ...children) {
-  const normalizedChildren = children.flat().filter((child) => child !== null && child !== false);
+export function createNode(
+  type: string,
+  props: OgpNode['props'] = {},
+  ...children: Array<OgpChild | OgpChild[] | null | false>
+): OgpNode {
+  const normalizedChildren = children
+    .flat()
+    .filter((child): child is OgpChild => child !== null && child !== false);
   return {
     type,
     props: {
@@ -95,18 +100,16 @@ export function createNode(type, props = {}, ...children) {
   };
 }
 
-/**
- * @param {string} title
- * @param {{ parser?: TitleParser }} [options]
- * @returns {OgpNode[]}
- */
-function createTitleNodes(title, { parser = defaultParser } = {}) {
+function createTitleNodes(
+  title: string,
+  { parser = defaultParser }: { parser?: TitleParser } = {}
+): OgpNode[] {
   const normalizedTitle = normalizeTitle(title);
   const chunks = parser.parse(normalizedTitle);
   return chunks.map((chunk, index) => createNode('span', { key: `title-chunk-${index}` }, chunk));
 }
 
-export function getPreviewTarget(argv = process.argv) {
+export function getPreviewTarget(argv: string[] = process.argv): OgpTarget | null {
   const previewIndex = argv.indexOf('--preview');
   if (previewIndex === -1) {
     return null;
@@ -125,25 +128,21 @@ export function getPreviewTarget(argv = process.argv) {
   };
 }
 
-/**
- * @param {{
- *   fontDir?: string;
- *   readdirImpl?: FontDirReader;
- *   readFileImpl?: BinaryFileReader;
- *   resolvePackagePathImpl?: PackageResolver;
- * }} [options]
- * @returns {Promise<FontDefinition[]>}
- */
 export async function loadFonts({
   fontDir,
   readdirImpl = readdir,
   readFileImpl = readFile,
   resolvePackagePathImpl = requireFromProjectRoot.resolve,
-} = {}) {
+}: {
+  fontDir?: string;
+  readdirImpl?: FontDirReader;
+  readFileImpl?: BinaryFileReader;
+  resolvePackagePathImpl?: PackageResolver;
+} = {}): Promise<FontDefinition[]> {
   const resolvedFontDir =
     fontDir ?? (await resolveFontDir({ readdirImpl, logger: console, resolvePackagePathImpl }));
   const filenames = await readdirImpl(resolvedFontDir);
-  const resolveFontPath = (weight) => {
+  const resolveFontPath = (weight: 400 | 700 | 900) => {
     const filename =
       filenames.find((name) => name === `zen-kaku-gothic-new-japanese-${weight}-normal.woff`) ??
       filenames.find((name) => name === `zen-kaku-gothic-new-japanese-${weight}-normal.woff2`) ??
@@ -187,32 +186,30 @@ export async function loadFonts({
   ];
 }
 
-/**
- * @param {{
- *   readdirImpl?: FontDirReader;
- *   logger?: Logger;
- *   resolvePackagePathImpl?: PackageResolver;
- * }} [options]
- * @returns {Promise<string>}
- */
-export async function resolveFontDir({ readdirImpl, logger, resolvePackagePathImpl } = {}) {
+export async function resolveFontDir({
+  readdirImpl,
+  logger,
+  resolvePackagePathImpl,
+}: {
+  readdirImpl: FontDirReader;
+  logger?: Pick<Logger, 'error'>;
+  resolvePackagePathImpl: PackageResolver;
+}): Promise<string> {
   try {
     const packageJsonPath = resolvePackagePathImpl('@fontsource/zen-kaku-gothic-new/package.json');
     const resolvedFontDir = path.join(path.dirname(packageJsonPath), 'files');
     await readdirImpl(resolvedFontDir);
     return resolvedFontDir;
   } catch (error) {
-    logger?.error?.('❌ OGPフォントの解決に失敗しました:', error);
+    logger?.error('❌ OGPフォントの解決に失敗しました:', error);
     throw error;
   }
 }
 
-/**
- * @param {OgpCardTarget} target
- * @param {{ parser?: TitleParser }} [options]
- * @returns {OgpNode}
- */
-export function createOgpElement({ title, isBasicPage }, { parser = defaultParser } = {}) {
+export function createOgpElement(
+  { title, isBasicPage }: OgpCardTarget,
+  { parser = defaultParser }: { parser?: TitleParser } = {}
+): OgpNode {
   const titleNodes = createTitleNodes(title, { parser });
   const baseStyle = {
     width: `${WIDTH}px`,
@@ -251,7 +248,6 @@ export function createOgpElement({ title, isBasicPage }, { parser = defaultParse
     fontWeight: 900,
   };
 
-  // Satori accepts React-element-like objects, so this script does not need React itself.
   return createNode(
     'div',
     { style: baseStyle },
@@ -260,25 +256,23 @@ export function createOgpElement({ title, isBasicPage }, { parser = defaultParse
   );
 }
 
-/**
- * @param {OgpTarget} target
- * @param {FontDefinition[]} fonts
- * @param {{
- *   parser?: TitleParser;
- *   satoriImpl?: typeof satori;
- *   resvgClass?: typeof Resvg;
- * }} [options]
- */
 async function createOgpImage(
-  target,
-  fonts,
-  { parser = defaultParser, satoriImpl = satori, resvgClass = Resvg } = {}
-) {
-  const svg = await satoriImpl(createOgpElement(target, { parser }), {
-    width: WIDTH,
-    height: HEIGHT,
-    fonts,
-  });
+  target: OgpTarget,
+  fonts: FontDefinition[],
+  {
+    parser = defaultParser,
+    satoriImpl = satori,
+    resvgClass = Resvg,
+  }: { parser?: TitleParser; satoriImpl?: typeof satori; resvgClass?: typeof Resvg } = {}
+): Promise<Buffer> {
+  const svg = await satoriImpl(
+    createOgpElement(target, { parser }) as Parameters<typeof satori>[0],
+    {
+      width: WIDTH,
+      height: HEIGHT,
+      fonts,
+    }
+  );
 
   const resvg = new resvgClass(svg, {
     fitTo: { mode: 'width', value: WIDTH },
@@ -288,26 +282,22 @@ async function createOgpImage(
   return pngData.asPng();
 }
 
-/**
- * @param {{
- *   contentDir?: string;
- *   readdirImpl?: BlogDirReader;
- *   readFileImpl?: TextFileReader;
- *   matterImpl?: FrontmatterParser;
- *   logger?: Logger;
- * }} [options]
- * @returns {Promise<OgpTarget[]>}
- */
 export async function getBlogEntries({
   contentDir = defaultContentDir,
   readdirImpl = readdir,
   readFileImpl = readFile,
   matterImpl = parseFrontmatter,
   logger = console,
-} = {}) {
+}: {
+  contentDir?: string;
+  readdirImpl?: BlogDirReader;
+  readFileImpl?: TextFileReader;
+  matterImpl?: FrontmatterParser;
+  logger?: Pick<Logger, 'error'>;
+} = {}): Promise<OgpTarget[]> {
   try {
     const localeDirs = await readdirImpl(contentDir, { withFileTypes: true });
-    const posts = [];
+    const posts: OgpTarget[] = [];
 
     for (const localeDir of localeDirs) {
       const locale = localeDir.name;
@@ -345,18 +335,6 @@ export async function getBlogEntries({
   }
 }
 
-/**
- * @param {{
- *   argv?: string[];
- *   outputDir?: string;
- *   mkdirImpl?: typeof mkdir;
- *   writeFileImpl?: typeof writeFile;
- *   loadFonts?: () => Promise<FontDefinition[]>;
- *   createOgpImage?: (target: OgpTarget, fonts: FontDefinition[]) => Promise<Buffer | Uint8Array>;
- *   getBlogEntries?: () => Promise<OgpTarget[]>;
- *   logger?: Logger;
- * }} [options]
- */
 export async function runBuildOgp({
   argv = process.argv,
   outputDir = defaultOutputDir,
@@ -366,6 +344,15 @@ export async function runBuildOgp({
   createOgpImage: createOgpImageImpl = createOgpImage,
   getBlogEntries: getBlogEntriesImpl = getBlogEntries,
   logger = console,
+}: {
+  argv?: string[];
+  outputDir?: string;
+  mkdirImpl?: typeof mkdir;
+  writeFileImpl?: typeof writeFile;
+  loadFonts?: () => Promise<FontDefinition[]>;
+  createOgpImage?: (target: OgpTarget, fonts: FontDefinition[]) => Promise<Buffer>;
+  getBlogEntries?: () => Promise<OgpTarget[]>;
+  logger?: Logger;
 } = {}) {
   logger.log('📜️ OGP画像を生成しています...');
 
@@ -385,7 +372,7 @@ export async function runBuildOgp({
 
   for (const target of targets) {
     if (!previewTarget) {
-      const label = target.slug ?? target.filename;
+      const label = target.slug;
       logger.log(`📷 ${label}のOGP画像を生成しています...`);
     }
 
