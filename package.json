@@ -76,11 +76,5 @@
     "vitest": "5.1.1",
     "wrangler": "4.167.0"
   },
-  "description": "このプロジェクトは、Astroを使用して構築された個人ブログサイトです。",
-  "directories": {
-    "doc": "docs"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC"
+  "description": "このプロジェクトは、Astroを使用して構築された個人ブログサイトです。"
 }
