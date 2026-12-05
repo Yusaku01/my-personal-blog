@@ -11,6 +11,8 @@ on:
       - 'package.json'
       - '.oxlintrc.json'
       - '.oxfmtrc.json'
+      - 'mise.toml'
+      - 'hk.pkl'
       - '.github/workflows/**'
   pull_request:
     paths:
@@ -21,6 +23,12 @@ on:
       - 'package.json'
       - '.oxlintrc.json'
       - '.oxfmtrc.json'
+      - 'mise.toml'
+      - 'hk.pkl'
+
+env:
+  # Git hooks installed by `mise install` must not run on CI commits.
+  HK: '0'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -38,16 +46,9 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          version: 12.26.0
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '26.14.0'
-          cache: 'pnpm'
+      # Node.js, pnpm and hk versions come from mise.toml.
+      - name: Setup tools with mise
+        uses: jdx/mise-action@v5
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
