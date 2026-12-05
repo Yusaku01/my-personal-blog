@@ -9,8 +9,10 @@ on:
       - 'astro.config.mjs'
       - 'tsconfig.json'
       - 'package.json'
-      - '.eslintrc.*'
-      - '.prettier*'
+      - '.oxlintrc.json'
+      - '.oxfmtrc.json'
+      - 'mise.toml'
+      - 'hk.pkl'
       - '.github/workflows/**'
   pull_request:
     paths:
@@ -19,8 +21,13 @@ on:
       - 'astro.config.mjs'
       - 'tsconfig.json'
       - 'package.json'
-      - '.eslintrc.*'
-      - '.prettier*'
+      - '.oxlintrc.json'
+      - '.oxfmtrc.json'
+      - 'mise.toml'
+      - 'hk.pkl'
+
+env:
+  HK: '0'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -38,16 +45,8 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          version: 12.3.0
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '24.22.1'
-          cache: 'pnpm'
+      - name: Setup tools with mise
+        uses: jdx/mise-action@v5
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -75,13 +74,13 @@ jobs:
         run: |
           echo "Changed files:" ${{ steps.changes.outputs.all_changed_files }}
 
-      - name: Prettier (write)
+      - name: oxfmt (write)
         run: |
-          npx prettier --write ${{ steps.changes.outputs.all_changed_files }} || true
+          pnpm exec oxfmt --no-error-on-unmatched-pattern ${{ steps.changes.outputs.all_changed_files }} || true
 
-      - name: ESLint (fix)
+      - name: oxlint (fix)
         run: |
-          npx eslint --ext .js,.jsx,.ts,.tsx,.astro --fix ${{ steps.changes.outputs.all_changed_files }} || true
+          pnpm exec oxlint --fix --no-error-on-unmatched-pattern ${{ steps.changes.outputs.all_changed_files }} || true
 
       - name: Detect modifications
         id: diff
@@ -99,21 +98,21 @@ jobs:
           commit_message: 'chore: apply lint & format fixes [skip ci]'
           branch: ${{ github.head_ref || github.ref_name }}
 
-      - name: Prettier (check)
-        id: prettier_check
+      - name: oxfmt (check)
+        id: oxfmt_check
         continue-on-error: true
         run: |
-          npx prettier --check ${{ steps.changes.outputs.all_changed_files }} 2>&1 | tee $RUNNER_TEMP/prettier.out
+          pnpm exec oxfmt --check --no-error-on-unmatched-pattern ${{ steps.changes.outputs.all_changed_files }} 2>&1 | tee $RUNNER_TEMP/oxfmt.out
 
-      - name: ESLint (check)
-        id: eslint_check
+      - name: oxlint (check)
+        id: oxlint_check
         continue-on-error: true
         run: |
-          npx eslint --ext .js,.jsx,.ts,.tsx,.astro,.css ${{ steps.changes.outputs.all_changed_files }} 2>&1 | tee $RUNNER_TEMP/eslint.out
+          pnpm exec oxlint --deny-warnings --no-error-on-unmatched-pattern ${{ steps.changes.outputs.all_changed_files }} 2>&1 | tee $RUNNER_TEMP/oxlint.out
 
       - name: Prepare failure report
         id: report
-        if: steps.prettier_check.outcome == 'failure' || steps.eslint_check.outcome == 'failure'
+        if: steps.oxfmt_check.outcome == 'failure' || steps.oxlint_check.outcome == 'failure'
         run: |
           mkdir -p docs
           REPORT="docs/lint-report-${{ github.sha }}.md"
@@ -122,11 +121,11 @@ jobs:
           printf "- Event: %s\n" "${{ github.event_name }}" >> "$REPORT"
           printf "- Branch: %s\n" "${{ github.head_ref || github.ref_name }}" >> "$REPORT"
           printf "\n## Changed files\n\n\`\`\`\n%s\n\`\`\`\n" "${{ steps.changes.outputs.all_changed_files }}" >> "$REPORT"
-          printf "\n## Prettier Output\n\n\`\`\`\n" >> "$REPORT"
-          cat "$RUNNER_TEMP/prettier.out" >> "$REPORT" || true
+          printf "\n## oxfmt Output\n\n\`\`\`\n" >> "$REPORT"
+          cat "$RUNNER_TEMP/oxfmt.out" >> "$REPORT" || true
           printf "\n\`\`\`\n" >> "$REPORT"
-          printf "\n## ESLint Output\n\n\`\`\`\n" >> "$REPORT"
-          cat "$RUNNER_TEMP/eslint.out" >> "$REPORT" || true
+          printf "\n## oxlint Output\n\n\`\`\`\n" >> "$REPORT"
+          cat "$RUNNER_TEMP/oxlint.out" >> "$REPORT" || true
           printf "\n\`\`\`\n" >> "$REPORT"
           echo "path=$REPORT" >> $GITHUB_OUTPUT
 

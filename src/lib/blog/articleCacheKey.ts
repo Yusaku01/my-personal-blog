@@ -1,5 +1,5 @@
 import type { Locale } from '../i18n';
-import type { Post } from '../../types';
+import type { Post } from './types';
 
 type RelatedPostCard = Pick<Post, 'url' | 'title' | 'excerpt' | 'publishDate'>;
 
@@ -14,9 +14,6 @@ export type BlogArticleCacheKeyInput = {
 
 const CACHE_KEY_SCHEMA_VERSION = 1;
 
-/**
- * Returns a stable key for the data rendered by a localized blog article route.
- */
 export const createBlogArticleCacheKey = ({
   locale,
   post,

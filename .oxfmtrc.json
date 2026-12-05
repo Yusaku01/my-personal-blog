@@ -1,0 +1,18 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "semi": true,
+  "singleQuote": true,
+  "tabWidth": 2,
+  "trailingComma": "es5",
+  "printWidth": 100,
+  "astro": true,
+  "sortPackageJson": false,
+  "ignorePatterns": [
+    "src/content/blog/**",
+    "src/content/profile/**",
+    ".agents/skills/modern-web-guidance/**",
+    "environment.md",
+    "migrations/*.sql",
+    "pnpm-lock.yaml"
+  ]
+}

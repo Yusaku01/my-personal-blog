@@ -1,5 +1,0 @@
-src/content/blog/*
-src/content/profile/*
-environment.md
-migrations/*.sql
-pnpm-lock.yaml

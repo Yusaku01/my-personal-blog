@@ -1,0 +1,38 @@
+amends "hk:/Config.pkl"
+import "hk:/Builtins.pkl"
+
+local formatExclude = List(
+  "src/content/blog/**",
+  "src/content/profile/**",
+  ".agents/skills/**",
+  "migrations/**",
+  "**/pnpm-lock.yaml",
+)
+
+local linters = new Mapping<String, Step> {
+  ["oxfmt"] = (Builtins.oxfmt) {
+    glob = List(
+      "**/*.{js,mjs,cjs,ts,mts,cts,jsx,tsx}",
+      "**/*.astro",
+      "**/*.{json,jsonc}",
+      "**/*.{yaml,yml}",
+      "**/*.{md,mdx}",
+      "**/*.css",
+    )
+    exclude = formatExclude
+  }
+  ["oxlint"] = Builtins.ox_lint
+}
+
+steps = linters
+
+hooks {
+  ["pre-commit"] {
+    fix = true
+    stash = "git"
+    steps = linters
+  }
+  ["pre-push"] {
+    steps = linters
+  }
+}

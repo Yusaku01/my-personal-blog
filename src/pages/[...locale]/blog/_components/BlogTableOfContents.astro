@@ -1,0 +1,125 @@
+---
+import { type Locale } from '@/lib/i18n';
+
+interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+interface Props {
+  headings: Heading[];
+  locale?: Locale;
+}
+
+interface TocNode extends Heading {
+  children: TocNode[];
+}
+
+const { headings, locale = 'ja' } = Astro.props;
+const tocText = {
+  ja: {
+    label: '目次',
+    openLabel: '目次を開く',
+    closeLabel: '目次を閉じる',
+  },
+  en: {
+    label: 'Table of contents',
+    openLabel: 'Open table of contents',
+    closeLabel: 'Close table of contents',
+  },
+} satisfies Record<Locale, { label: string; openLabel: string; closeLabel: string }>;
+
+function buildTocTree(headings: Heading[]): TocNode[] {
+  const root: TocNode = { depth: 0, slug: '', text: '', children: [] };
+  const stack: TocNode[] = [root];
+
+  for (const heading of headings) {
+    const node: TocNode = { ...heading, children: [] };
+
+    while (stack.length > 0 && node.depth <= stack[stack.length - 1].depth) {
+      stack.pop();
+    }
+
+    if (stack.length > 0) {
+      stack[stack.length - 1].children.push(node);
+    } else {
+      root.children.push(node);
+    }
+
+    stack.push(node);
+  }
+  return root.children;
+}
+
+const filteredHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+const tocTree = buildTocTree(filteredHeadings);
+const hasEnoughHeadings = filteredHeadings.length >= 2;
+const panelId = `blog-toc-panel-${locale}`;
+---
+
+{hasEnoughHeadings && (
+  <div
+    class="toc-root"
+    data-toc-root
+    data-toc-label={tocText[locale].label}
+    data-toc-open-label={tocText[locale].openLabel}
+    data-toc-close-label={tocText[locale].closeLabel}
+  >
+    <button
+      class="toc-mobile-bar"
+      type="button"
+      aria-expanded="false"
+      aria-controls={panelId}
+      aria-label={tocText[locale].openLabel}
+      data-toc-toggle
+    >
+      <span class="toc-mobile-btn">
+        <span class="ui-icon ui-icon--list" aria-hidden="true" />
+        <span>{tocText[locale].label}</span>
+      </span>
+    </button>
+
+    <div class="toc-panel-backdrop" aria-hidden="true" data-toc-backdrop />
+
+    <div class="toc-panel" id={panelId} data-toc-panel>
+      <div class="toc-panel-header">
+        <span class="toc-panel-title">{tocText[locale].label}</span>
+        <button
+          class="toc-panel-close"
+          type="button"
+          aria-label={tocText[locale].closeLabel}
+          data-toc-close
+        >
+          <span class="ui-icon ui-icon--close" aria-hidden="true" />
+        </button>
+      </div>
+
+      <nav class="toc-panel-body" aria-label={tocText[locale].label} data-toc-nav>
+        <p class="toc-desktop-title">{tocText[locale].label}</p>
+        <div>
+          <ol class="toc-list">
+            {tocTree.map((node) => (
+              <li>
+                <a href={`#${node.slug}`} class="toc-link" data-toc-link={node.slug}>
+                  {node.text}
+                </a>
+                {node.children.length > 0 && (
+                  <ol class="toc-list">
+                    {node.children.map((child) => (
+                      <li>
+                        <a href={`#${child.slug}`} class="toc-link" data-toc-link={child.slug}>
+                          {child.text}
+                        </a>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+              </li>
+            ))}
+          </ol>
+        </div>
+      </nav>
+    </div>
+  </div>
+)}

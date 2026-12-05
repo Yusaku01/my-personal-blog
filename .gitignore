@@ -15,7 +15,7 @@ yarn-error.log*
 pnpm-debug.log*
 
 # cache
-.eslintcache
+hk.local.pkl
 .astro-cache/
 .astro-v6-cache/
 .wrangler/

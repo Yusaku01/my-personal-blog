@@ -8,9 +8,12 @@ on:
       - 'src/content/blog/**/*.mdx'
       - 'package.json'
       - 'pnpm-lock.yaml'
-      - 'textlint.config.blog-*.cjs'
+      - '.textlintrc.cjs'
       - 'scripts/lint-blog-text.mjs'
       - '.github/workflows/textlint-blog.yml'
+
+env:
+  HK: '0'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
@@ -26,16 +29,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          version: 12.3.0
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '24.22.1'
-          cache: 'pnpm'
+      - name: Setup tools with mise
+        uses: jdx/mise-action@v5
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile

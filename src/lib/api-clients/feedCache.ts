@@ -1,4 +1,4 @@
-import type { ExternalPost } from '../../types';
+import type { ExternalPost } from '../blog/types';
 
 const CACHE_DURATION = 60 * 60 * 1000;
 

@@ -1,0 +1,55 @@
+---
+import { getImage } from 'astro:assets';
+import Layout from '@/layouts/Layout.astro';
+import HeroSection from '@/pages/_components/Hero/HeroSection.astro';
+import type { Post } from '@/lib/blog/types';
+import type { Locale } from '@/lib/i18n';
+import BlogControls from './BlogControls.astro';
+
+interface Props {
+  locale: Locale;
+  posts: Post[];
+  title: string;
+  description: string;
+}
+
+const { locale, posts, title, description } = Astro.props;
+
+const primaryThumbnail = posts.find((post) => Boolean(post.thumbnail))?.thumbnail;
+const primaryThumbnailHref =
+  typeof primaryThumbnail === 'string'
+    ? primaryThumbnail
+    : primaryThumbnail
+      ? (await getImage({ src: primaryThumbnail, width: 600, height: 315, fit: 'cover' })).src
+      : null;
+---
+
+<Layout title={title} description={description} locale={locale}>
+  {primaryThumbnailHref && (
+    <link
+      slot="head"
+      rel="preload"
+      as="image"
+      href={primaryThumbnailHref}
+      fetchpriority="high"
+      crossorigin="anonymous"
+    />
+  )}
+  <HeroSection title="BLOG" />
+  <div class="blog-list-page">
+    <BlogControls
+      posts={posts}
+      currentPath={Astro.url.pathname}
+      currentQuery={Astro.url.searchParams.get('q') ?? ''}
+      locale={locale}
+    />
+  </div>
+</Layout>
+
+<style>
+  .blog-list-page {
+    margin-inline: auto;
+    max-width: 1132px;
+    padding: 3.5rem 1rem;
+  }
+</style>

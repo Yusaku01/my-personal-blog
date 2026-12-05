@@ -1,0 +1,27 @@
+---
+import BlogListPage from './_components/BlogListPage.astro';
+import { getAllBlogPosts } from '@/lib/blog/posts';
+import { getLocaleStaticPaths, type Locale } from '@/lib/i18n';
+
+export const prerender = true;
+export const transition = { name: 'fade' };
+export const getStaticPaths = getLocaleStaticPaths;
+
+const pageMeta = {
+  ja: {
+    title: 'BLOG | SAKUSPACE',
+    description:
+      '個人ブログ、Zenn（Scrap含む）、Qiitaの投稿をまとめた記事一覧。最新順で掲載しています。',
+  },
+  en: {
+    title: 'Blog | SAKUSPACE',
+    description:
+      'A chronological archive of SAKUSPACE posts, plus Zenn and Qiita articles. English article translations are planned, and Japanese posts are shown for now.',
+  },
+} satisfies Record<Locale, { title: string; description: string }>;
+
+const { locale } = Astro.props as { locale: Locale };
+const posts = await getAllBlogPosts(locale);
+---
+
+<BlogListPage locale={locale} posts={posts} {...pageMeta[locale]} />

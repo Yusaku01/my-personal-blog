@@ -4,6 +4,7 @@ import { unified } from '@astrojs/markdown-remark';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import { visualizer } from 'rollup-plugin-visualizer';
+import { localizedNotFoundPages } from './src/lib/integrations/localizedNotFoundPages.ts';
 import {
   markdownRehypePlugins,
   markdownSyntaxHighlight,
@@ -11,6 +12,8 @@ import {
 } from './src/lib/markdown/pluginPipelines.ts';
 
 const analyzeBundle = process.env.ANALYZE === 'true';
+const site = 'https://saku-space.com';
+const serverRenderedSitemapPaths = ['/contact/', '/en/contact/'];
 
 const readMetaAttribute = (meta, attributeName) => {
   if (typeof meta !== 'string' || meta.length === 0) {
@@ -47,7 +50,7 @@ const codeFilenameMetaTransformer = {
 };
 
 export default defineConfig({
-  site: 'https://saku-space.com',
+  site,
   cacheDir: './node_modules/.astro',
   experimental: {
     incrementalBuild: true,
@@ -96,9 +99,9 @@ export default defineConfig({
       },
     ],
   },
-  // devToolbar: { enabled: false },
   integrations: [
     mdx(),
+    localizedNotFoundPages(),
     sitemap({
       i18n: {
         defaultLocale: 'ja',
@@ -107,8 +110,8 @@ export default defineConfig({
           en: 'en-US',
         },
       },
-      // サイトマップから除外したいページを指定
       filter: (page) => !page.includes('/admin/') && !page.includes('/api/'),
+      customPages: serverRenderedSitemapPaths.map((path) => new URL(path, site).href),
     }),
   ],
   i18n: {
@@ -156,7 +159,6 @@ export default defineConfig({
     },
     ssr: {
       external: ['fs/promises', 'path', 'node:fs/promises', 'node:path'],
-      noExternal: ['date-fns'],
     },
   },
 });

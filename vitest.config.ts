@@ -11,12 +11,12 @@ export default defineConfig({
     },
   },
   test: {
-    environment: 'jsdom',
+    environment: 'happy-dom',
     environmentOptions: {
-      jsdom: {
+      happyDOM: {
         url: 'https://example.com/',
       },
     },
-    include: ['tests/**/*.test.ts'],
+    include: ['src/**/*.test.ts', 'scripts/**/*.test.ts'],
   },
 });

@@ -1,0 +1,62 @@
+---
+import { actions } from 'astro:actions';
+import Layout from '@/layouts/Layout.astro';
+import HeroSection from '@/pages/_components/Hero/HeroSection.astro';
+import ContactForm from './_components/ContactForm.astro';
+import { getPublicTurnstileSiteKey } from '@/lib/contact/runtimeEnv';
+import { localizedPath, parseLocaleParam, type Locale } from '@/lib/i18n';
+
+export const prerender = false;
+export const transition = { name: 'fade' };
+
+const pageMeta = {
+  ja: {
+    title: 'お問い合わせ | SAKUSPACE',
+    description:
+      'SAKUSPACEへのご質問、お仕事の相談、その他お問い合わせはこちらからご連絡ください。',
+  },
+  en: {
+    title: 'Contact | SAKUSPACE',
+    description: 'Contact SAKUSPACE for questions, work inquiries, or other messages.',
+  },
+} satisfies Record<Locale, { title: string; description: string }>;
+
+const locale = parseLocaleParam(Astro.params.locale);
+if (!locale) {
+  return new Response(null, { status: 404 });
+}
+const turnstileSiteKey = getPublicTurnstileSiteKey();
+const sent = Astro.url.searchParams.get('sent') === '1';
+const result = Astro.getActionResult(actions.contact);
+
+if (result?.data?.ok) {
+  return Astro.redirect(`${localizedPath('/contact', locale)}?sent=1`);
+}
+---
+
+<Layout title={pageMeta[locale].title} description={pageMeta[locale].description} locale={locale}>
+  <HeroSection title="CONTACT" />
+
+  <section class="contact-page">
+    <div class="contact-page-container">
+      <ContactForm
+        action={actions.contact}
+        locale={locale}
+        sent={sent}
+        turnstileSiteKey={turnstileSiteKey}
+        result={result}
+      />
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .contact-page {
+    padding-block: 3rem;
+  }
+  .contact-page-container {
+    margin-inline: auto;
+    max-width: 56rem;
+    padding-inline: 1rem;
+  }
+</style>

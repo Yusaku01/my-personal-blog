@@ -1,0 +1,33 @@
+---
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<div class="profile-section">
+  <h2 class="profile-section__heading">{title}</h2>
+  <div class="profile-section__content">
+    <slot />
+  </div>
+</div>
+
+<style>
+  .profile-section {
+    margin-bottom: 2.5rem;
+  }
+
+  .profile-section__heading {
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--color-section-border);
+    color: var(--color-heading);
+    font-size: var(--fs-h4);
+    font-weight: 600;
+  }
+
+  .profile-section__content {
+    margin-top: 0.75rem;
+  }
+</style>

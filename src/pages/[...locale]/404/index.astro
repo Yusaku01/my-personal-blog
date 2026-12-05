@@ -1,0 +1,17 @@
+---
+import NotFoundPage from '@/pages/_components/NotFound/NotFoundPage.astro';
+import { defaultLocale, getLocaleStaticPaths, type Locale } from '@/lib/i18n';
+
+export const prerender = true;
+export const transition = { name: 'fade' };
+
+export const getStaticPaths = () =>
+  getLocaleStaticPaths().filter(({ props }) => props.locale !== defaultLocale);
+
+const { locale } = Astro.props as { locale: Locale };
+
+Astro.response.status = 404;
+Astro.response.statusText = 'Not found';
+---
+
+<NotFoundPage locale={locale} />

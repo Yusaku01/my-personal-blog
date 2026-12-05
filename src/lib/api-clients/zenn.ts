@@ -1,4 +1,4 @@
-import { type ExternalPost } from '../../types/index';
+import { type ExternalPost } from '../blog/types';
 import { getOGPImage } from '../utils/ogp';
 import { createCachedFeedLoader } from './feedCache';
 
@@ -50,15 +50,7 @@ const loadZennPosts = createCachedFeedLoader({
     return Promise.all(
       articles.map(async (article) => {
         const fullUrl = `https://zenn.dev${article.path}`;
-        let thumbnail: string | undefined;
-
-        try {
-          // まずOGP画像を取得を試みる
-          thumbnail = await getOGPImage(fullUrl);
-        } catch {
-          // OGP画像が取得できない場合はundefinedを代入
-          thumbnail = undefined;
-        }
+        const thumbnail = await getOGPImage(fullUrl);
 
         return {
           title: article.title,
@@ -97,7 +89,6 @@ const loadZennScraps = createCachedFeedLoader({
       url: `https://zenn.dev${scrap.path}`,
       platform: 'Zenn Scrap',
       publishDate: parseDate(scrap.created_at),
-      // Zenn Scrapは固定OGPを使用
       thumbnail: ZENN_SCRAP_THUMBNAIL,
       isExternal: true as const,
       source: 'zennScrap' as const,
