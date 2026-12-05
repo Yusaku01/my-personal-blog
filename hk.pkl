@@ -1,7 +1,6 @@
 amends "hk:/Config.pkl"
 import "hk:/Builtins.pkl"
 
-// Files that oxfmt must not rewrite (articles keep their own formatting).
 local formatExclude = List(
   "src/content/blog/**",
   "src/content/profile/**",
@@ -25,7 +24,6 @@ local linters = new Mapping<String, Step> {
   ["oxlint"] = Builtins.ox_lint
 }
 
-// `pre-commit` fixes and stages staged files; `check` / `fix` are for manual runs.
 steps = linters
 
 hooks {

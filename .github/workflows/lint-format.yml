@@ -27,7 +27,6 @@ on:
       - 'hk.pkl'
 
 env:
-  # Git hooks installed by `mise install` must not run on CI commits.
   HK: '0'
 
 concurrency:
@@ -46,7 +45,6 @@ jobs:
         with:
           fetch-depth: 0
 
-      # Node.js, pnpm and hk versions come from mise.toml.
       - name: Setup tools with mise
         uses: jdx/mise-action@v5
 

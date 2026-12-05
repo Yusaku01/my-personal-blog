@@ -96,7 +96,6 @@ export default defineConfig({
       },
     ],
   },
-  // devToolbar: { enabled: false },
   integrations: [
     mdx(),
     sitemap({
@@ -107,7 +106,6 @@ export default defineConfig({
           en: 'en-US',
         },
       },
-      // サイトマップから除外したいページを指定
       filter: (page) => !page.includes('/admin/') && !page.includes('/api/'),
     }),
   ],

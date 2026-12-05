@@ -13,7 +13,6 @@ on:
       - '.github/workflows/textlint-blog.yml'
 
 env:
-  # Git hooks installed by `mise install` must not run on CI commits.
   HK: '0'
 
 concurrency:
@@ -30,7 +29,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      # Node.js, pnpm and hk versions come from mise.toml.
       - name: Setup tools with mise
         uses: jdx/mise-action@v5
 
