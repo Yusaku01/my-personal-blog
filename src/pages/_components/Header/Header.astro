@@ -9,7 +9,7 @@ import {
   uiText,
   localizedPath,
   type Locale,
-} from '../../lib/i18n';
+} from '@/lib/i18n';
 
 const { pathname } = Astro.url;
 const { locale = getLocaleFromPathname(pathname) } = Astro.props as { locale?: Locale };
