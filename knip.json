@@ -1,17 +1,9 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": [
-    "textlint.config.blog-base.cjs",
-    "textlint.config.blog-tech.cjs"
-  ],
   "rules": {
     "files": "warn",
     "exports": "warn",
     "types": "warn"
   },
-  "ignoreDependencies": [
-    "@fontsource/zen-kaku-gothic-new",
-    "textlint.*",
-    "@phosphor-icons/core"
-  ]
+  "ignoreDependencies": ["@fontsource/zen-kaku-gothic-new", "textlint.*", "@phosphor-icons/core"]
 }

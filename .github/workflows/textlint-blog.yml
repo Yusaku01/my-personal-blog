@@ -8,7 +8,7 @@ on:
       - 'src/content/blog/**/*.mdx'
       - 'package.json'
       - 'pnpm-lock.yaml'
-      - 'textlint.config.blog-*.cjs'
+      - '.textlintrc.cjs'
       - 'scripts/lint-blog-text.mjs'
       - '.github/workflows/textlint-blog.yml'
 

@@ -5,8 +5,7 @@ import process from 'node:process';
 
 const cwd = process.cwd();
 const blogDir = path.resolve(cwd, 'src/content/blog');
-const baseConfigPath = path.resolve(cwd, 'textlint.config.blog-base.cjs');
-const techConfigPath = path.resolve(cwd, 'textlint.config.blog-tech.cjs');
+const configPath = path.resolve(cwd, '.textlintrc.cjs');
 const supportedExtensions = new Set(['.md', '.mdx']);
 // The textlint presets check Japanese prose, so only Japanese articles are targets.
 const japaneseLocaleDirectory = 'ja';
@@ -119,7 +118,7 @@ const toRelativePaths = (files) => {
     });
 };
 
-const runTextlint = ({ configPath, files, format, label }) => {
+const runTextlint = ({ files, format, label }) => {
   if (files.length === 0) {
     return Promise.resolve(0);
   }
@@ -141,6 +140,8 @@ const runTextlint = ({ configPath, files, format, label }) => {
   return new Promise((resolve, reject) => {
     const child = spawn(pnpmCommand, args, {
       cwd,
+      // .textlintrc.cjs switches between the diary and tech rule sets with this variable.
+      env: { ...process.env, TEXTLINT_BLOG_SCOPE: label },
       stdio: 'inherit',
     });
 
@@ -178,7 +179,6 @@ const main = async () => {
     exitCode = Math.max(
       exitCode,
       await runTextlint({
-        configPath: baseConfigPath,
         files: diaryFiles,
         format,
         label: 'diary',
@@ -190,7 +190,6 @@ const main = async () => {
     exitCode = Math.max(
       exitCode,
       await runTextlint({
-        configPath: techConfigPath,
         files: techFiles,
         format,
         label: 'tech',
