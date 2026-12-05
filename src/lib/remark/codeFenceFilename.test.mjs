@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { unified } from 'unified';
 import remarkParse from 'remark-parse';
-import codeFenceFilename from '../src/lib/remark/codeFenceFilename.ts';
+import codeFenceFilename from './codeFenceFilename.ts';
 
 const transformMarkdown = async (markdown) => {
   const processor = unified().use(remarkParse).use(codeFenceFilename);

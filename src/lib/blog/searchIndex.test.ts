@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildSearchIndexEntries, createSearchIndexEntry } from '../src/lib/blog/searchIndex';
+import { buildSearchIndexEntries, createSearchIndexEntry } from './searchIndex';
 import type { SearchablePost } from '@/lib/blog/types';
 
 describe('searchIndex helpers', () => {

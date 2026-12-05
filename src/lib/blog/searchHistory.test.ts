@@ -4,7 +4,7 @@ import {
   createMemoryStorage,
   readSearchHistory,
   saveSearchHistory,
-} from '../src/lib/blog/searchHistory';
+} from './searchHistory';
 
 describe('search history', () => {
   let storage: Storage;

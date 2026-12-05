@@ -5,7 +5,7 @@ import remarkDirective from 'remark-directive';
 import remarkParse from 'remark-parse';
 import remarkRehype from 'remark-rehype';
 import rehypeStringify from 'rehype-stringify';
-import remarkAdmonition from '../src/lib/remark/admonition.ts';
+import remarkAdmonition from './admonition.ts';
 
 const normalizeHtml = (value) => value.replace(/\s+/g, ' ').replace(/>\s+</g, '><').trim();
 

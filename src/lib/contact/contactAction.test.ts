@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createContactActionHandler } from '../src/lib/contact/contactAction';
-import { ContactSubmissionError } from '../src/lib/contact/contactService';
+import { createContactActionHandler } from './contactAction';
+import { ContactSubmissionError } from './contactService';
 
 const buildFormData = (values: Record<string, string>) => {
   const formData = new FormData();

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import http from 'node:http';
 import test from 'node:test';
 
-import remarkLinkCard from '../src/lib/remark/remarkLinkCard.ts';
+import remarkLinkCard from './remarkLinkCard.ts';
 
 const createTree = (url) => ({
   type: 'root',

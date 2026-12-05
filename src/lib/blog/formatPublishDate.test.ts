@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { formatPublishDate } from '../src/lib/blog/formatPublishDate';
+import { formatPublishDate } from './formatPublishDate';
 
 describe('formatPublishDate', () => {
   it('rejects an invalid date', () => {

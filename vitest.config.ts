@@ -17,6 +17,6 @@ export default defineConfig({
         url: 'https://example.com/',
       },
     },
-    include: ['tests/**/*.test.ts'],
+    include: ['src/**/*.test.ts', 'scripts/**/*.test.ts'],
   },
 });

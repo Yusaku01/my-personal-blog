@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { fetchOpenGraph, parseOpenGraph } from '../src/lib/utils/openGraph';
+import { fetchOpenGraph, parseOpenGraph } from './openGraph';
 
 describe('parseOpenGraph', () => {
   it('reads Open Graph tags regardless of attribute order and decodes entities', () => {

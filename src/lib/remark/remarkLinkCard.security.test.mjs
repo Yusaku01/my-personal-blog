@@ -3,7 +3,7 @@ import http from 'node:http';
 import test from 'node:test';
 
 import { Window } from 'happy-dom';
-import remarkLinkCard from '../src/lib/remark/remarkLinkCard.ts';
+import remarkLinkCard from './remarkLinkCard.ts';
 
 const startServer = async (handler) => {
   const server = http.createServer(handler);

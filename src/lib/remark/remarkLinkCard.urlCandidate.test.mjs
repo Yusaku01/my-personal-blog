@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { getParagraphUrlCandidate } from '../src/lib/remark/remarkLinkCard.ts';
+import { getParagraphUrlCandidate } from './remarkLinkCard.ts';
 
 test('returns a URL for a standalone autolink paragraph node', () => {
   const paragraph = {

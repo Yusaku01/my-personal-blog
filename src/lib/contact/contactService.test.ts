@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ContactSubmissionError, submitContactSubmission } from '../src/lib/contact/contactService';
+import { ContactSubmissionError, submitContactSubmission } from './contactService';
 
 const createDependencies = () => {
   const calls: string[] = [];

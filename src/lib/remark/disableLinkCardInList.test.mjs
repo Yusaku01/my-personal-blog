@@ -5,7 +5,7 @@ import remarkParse from 'remark-parse';
 import remarkRehype from 'remark-rehype';
 import rehypeStringify from 'rehype-stringify';
 import { visit } from 'unist-util-visit';
-import disableLinkCardInList from '../src/lib/remark/disableLinkCardInList.ts';
+import disableLinkCardInList from './disableLinkCardInList.ts';
 
 const URL_ONLY_PATTERN = /^(https?:\/\/|www(?=\.))([-.\w]+)([^\s]*)$/i;
 

@@ -5,7 +5,7 @@ import {
   getInitialBlogSearchState,
   matchesSearchQuery,
   normalizeSearchText,
-} from '../src/lib/blog/search';
+} from './search';
 
 describe('normalizeSearchText', () => {
   it('normalizes width, case, and whitespace', () => {

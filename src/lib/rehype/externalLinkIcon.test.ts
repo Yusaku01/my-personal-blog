@@ -1,6 +1,6 @@
 import type { Element, Root } from 'hast';
 import { describe, expect, it } from 'vitest';
-import externalLinkIcon from '../src/lib/rehype/externalLinkIcon';
+import externalLinkIcon from './externalLinkIcon';
 
 const transformLink = (href: string): Element => {
   const link: Element = {

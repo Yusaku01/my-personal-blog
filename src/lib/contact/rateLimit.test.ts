@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createContactRateLimiter } from '../src/lib/contact/rateLimit';
+import { createContactRateLimiter } from './rateLimit';
 
 describe('createContactRateLimiter', () => {
   it('uses the server-provided client address as the rate-limit key', async () => {

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { initContactFormEnhancements } from '../src/lib/contact/formEnhancements';
+import { initContactFormEnhancements } from './formEnhancements';
 
 describe('initContactFormEnhancements', () => {
   beforeEach(() => {

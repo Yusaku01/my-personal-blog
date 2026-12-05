@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { getOGPImage } from '../src/lib/utils/ogp';
+import { getOGPImage } from '../utils/ogp';
 
-vi.mock('../src/lib/utils/ogp', () => ({ getOGPImage: vi.fn() }));
+vi.mock('../utils/ogp', () => ({ getOGPImage: vi.fn() }));
 
 const feedCases = [
   {
     name: 'Qiita posts',
-    load: async () => (await import('../src/lib/api-clients/qiita')).getQiitaPosts,
+    load: async () => (await import('./qiita')).getQiitaPosts,
     body: [
       {
         title: 'Example post',
@@ -26,7 +26,7 @@ const feedCases = [
   },
   {
     name: 'Zenn posts',
-    load: async () => (await import('../src/lib/api-clients/zenn')).getZennPosts,
+    load: async () => (await import('./zenn')).getZennPosts,
     body: {
       articles: [
         {
@@ -48,7 +48,7 @@ const feedCases = [
   },
   {
     name: 'Zenn scraps',
-    load: async () => (await import('../src/lib/api-clients/zenn')).getZennScraps,
+    load: async () => (await import('./zenn')).getZennScraps,
     body: {
       scraps: [
         {
@@ -227,7 +227,7 @@ it('keeps Zenn articles and scraps in separate caches for the same username', as
     .mockResolvedValueOnce(Response.json(feedCases[1].body))
     .mockResolvedValueOnce(Response.json(feedCases[2].body));
   vi.stubGlobal('fetch', fetchMock);
-  const { getZennPosts, getZennScraps } = await import('../src/lib/api-clients/zenn');
+  const { getZennPosts, getZennScraps } = await import('./zenn');
 
   const [posts, scraps] = await Promise.all([getZennPosts('example'), getZennScraps('example')]);
 

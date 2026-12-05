@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createBlogArticleCacheKey } from '../src/lib/blog/articleCacheKey';
+import { createBlogArticleCacheKey } from './articleCacheKey';
 
 describe('createBlogArticleCacheKey', () => {
   it('serializes the current article and displayed related cards in a stable order', () => {

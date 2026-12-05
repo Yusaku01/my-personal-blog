@@ -14,7 +14,7 @@
     "preview": "astro preview",
     "astro": "astro",
     "test": "pnpm run test:node && pnpm run test:unit",
-    "test:node": "node --test tests/*.test.mjs",
+    "test:node": "node --test \"src/**/*.test.mjs\" \"scripts/**/*.test.mjs\"",
     "test:unit": "vitest run",
     "lint": "oxlint --deny-warnings",
     "lint:fix": "oxlint --fix",

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { BlogSearchEntry } from '../src/lib/blog/search';
-import { initBlogSearch, mountBlogSearch } from '../src/lib/blog/searchController';
-import { createMemoryStorage } from '../src/lib/blog/searchHistory';
+import type { BlogSearchEntry } from './search';
+import { initBlogSearch, mountBlogSearch } from './searchController';
+import { createMemoryStorage } from './searchHistory';
 
 const entries: BlogSearchEntry[] = [
   {
