@@ -1,16 +1,16 @@
 ---
 export const prerender = true;
-import Layout from '../layouts/Layout.astro';
-import HeroSection from '../components/Hero/HeroSection.astro';
-import ProfileAvatar from '../components/Profile/ProfileAvatar.astro';
+import Layout from '@/layouts/Layout.astro';
+import HeroSection from '@/components/Hero/HeroSection.astro';
+import ProfileAvatar from '@/components/Profile/ProfileAvatar.astro';
 import ProfileSection from '@/pages/profile/_components/ProfileSection.astro';
 import ProfileTimeline from '@/pages/profile/_components/ProfileTimeline.astro';
-import { getEntry, render } from 'astro:content';
-import { uiText } from '../lib/i18n';
+import { getEntry } from 'astro:content';
+import { uiText } from '@/lib/i18n';
 
 export const transition = { name: 'fade' };
 
-const locale = 'ja';
+const locale = 'en';
 const profileEntry = await getEntry('profile', 'main');
 
 if (!profileEntry) {
@@ -19,12 +19,11 @@ if (!profileEntry) {
 
 const profile = profileEntry.data;
 const timeline = profile.timeline ?? [];
-const { Content } = await render(profileEntry);
 ---
 
 <Layout
-  title="プロフィール | SAKUSPACE"
-  description="SAKUSPACEを運営するサックのプロフィール、自己紹介、関心領域を掲載しています。"
+  title="Profile | SAKUSPACE"
+  description="Profile, introduction, and areas of interest of Sakku, who runs SAKUSPACE."
   locale={locale}
 >
   <HeroSection title="PROFILE" />
@@ -33,7 +32,6 @@ const { Content } = await render(profileEntry);
     <div class="profile-container">
       <div class="profile-card">
         <div class="profile-card-content">
-          <!-- プロフィールヘッダー -->
           <div class="profile-header">
             <ProfileAvatar
               locale={locale}
@@ -43,17 +41,17 @@ const { Content } = await render(profileEntry);
               loading="eager"
               fetchpriority="high"
             />
-            <!-- 名前と肩書き -->
             <div class="profile-identity">
-              <p class="profile-name">{profile.name}</p>
-              <p class="profile-role">{profile.role}</p>
+              <p class="profile-name">{uiText.profile.name[locale]}</p>
+              <p class="profile-role">{uiText.profile.role[locale]}</p>
             </div>
           </div>
 
-          <!-- 自己紹介セクション -->
           <ProfileSection title={uiText.profile.aboutTitle[locale]}>
-            <div class="profile-about">
-              <Content />
+            <div class="profile-about profile-about--spaced">
+              {uiText.profile.aboutBody.en.map((paragraph) => (
+                <p>{paragraph}</p>
+              ))}
             </div>
           </ProfileSection>
 
@@ -110,6 +108,10 @@ const { Content } = await render(profileEntry);
   .profile-about {
     color: rgb(55 65 81);
     line-height: 1.625;
+  }
+  .profile-about--spaced > :global(:not([hidden]) ~ :not([hidden])) {
+    margin-top: 1rem;
+    margin-bottom: 0;
   }
   :global(html.dark) .profile-role,
   :global(html.dark) .profile-about {
