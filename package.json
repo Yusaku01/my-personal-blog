@@ -3,9 +3,9 @@
   "type": "module",
   "version": "0.0.1",
   "private": true,
-  "packageManager": "pnpm@12.3.0",
+  "packageManager": "pnpm@12.26.0",
   "engines": {
-    "node": ">=26.13.1 <27"
+    "node": ">=26.14.0 <27"
   },
   "scripts": {
     "prepare": "simple-git-hooks",
@@ -62,7 +62,7 @@
     "@eslint/js": "10.0.1",
     "@phosphor-icons/core": "2.1.1",
     "@types/hast": "3.0.5",
-    "@types/node": "26.6.6",
+    "@types/node": "26.6.11",
     "@typescript-eslint/eslint-plugin": "8.74.0",
     "@typescript-eslint/parser": "8.74.0",
     "astro-eslint-parser": "3.2.0",
