@@ -27,6 +27,11 @@ local linters = new Mapping<String, Step> {
 steps = linters
 
 hooks {
+  ["pre-commit"] {
+    fix = true
+    stash = "git"
+    steps = linters
+  }
   ["pre-push"] {
     steps = linters
   }
