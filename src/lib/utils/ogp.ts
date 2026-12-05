@@ -1,4 +1,4 @@
-import * as cheerio from 'cheerio';
+import { parseOpenGraph } from './openGraph';
 
 const DEFAULT_OGP_IMAGE =
   'https://cdn.qiita.com/assets/qiita-fb-2887e7b4aad86fd8c25cea84846f2236.png';
@@ -83,12 +83,7 @@ export async function getOGPImage(url: string): Promise<string> {
       throw new Error(`Failed to fetch page HTML: ${response.status}`);
     }
 
-    const html = await response.text();
-    const $ = cheerio.load(html);
-
-    const ogImage =
-      $('meta[property="og:image"]').attr('content') || $('meta[name="og:image"]').attr('content');
-
+    const ogImage = parseOpenGraph(await response.text(), response.url || url).image?.url;
     const imageUrl = ogImage || DEFAULT_OGP_IMAGE;
     cache[url] = { imageUrl, fetchedAt: Date.now() };
     await saveCache(cache);

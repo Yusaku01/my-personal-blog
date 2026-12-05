@@ -3,7 +3,6 @@ import http from 'node:http';
 import test from 'node:test';
 
 import { JSDOM } from 'jsdom';
-
 import remarkLinkCard from '../src/lib/remark/remarkLinkCard.ts';
 
 const startServer = async (handler) => {
@@ -73,7 +72,8 @@ test('escapes Open Graph image URLs before inserting link-card HTML attributes',
     assert(title);
     assert.equal(title.textContent, 'AT&T <Title>');
     assert.equal(image.getAttribute('onerror'), null);
-    assert.match(image.getAttribute('src'), /^https:\/\/cdn\.example\.test\/card\.jpg"/);
+    // The quote stays inside the URL (escaped or percent-encoded), never closing the attribute.
+    assert.match(image.getAttribute('src'), /^https:\/\/cdn\.example\.test\/card\.jpg(?:"|%22)/);
     assert.doesNotMatch(html, /src="https:\/\/cdn\.example\.test\/card\.jpg" onerror=/);
   } finally {
     await closeServer(server);

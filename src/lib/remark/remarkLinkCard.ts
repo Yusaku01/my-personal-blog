@@ -1,10 +1,6 @@
-import { access, mkdir, writeFile } from 'node:fs/promises';
-import path from 'node:path';
-
-import he from 'he';
-import ogs from 'open-graph-scraper';
-import sanitize from 'sanitize-filename';
 import { visit } from 'unist-util-visit';
+
+import { fetchOpenGraph, type OpenGraphData } from '../utils/openGraph.ts';
 
 type GenericNode = {
   type: string;
@@ -30,24 +26,22 @@ type LinkNode = GenericNode & {
 };
 
 type LinkCardOptions = {
-  cache?: boolean;
   shortenUrl?: boolean;
 };
 
 const URL_PATTERN = /(https?:\/\/|www(?=\.))([-.\w]+)([^\s]*)/g;
 const URL_ONLY_PATTERN = /^(https?:\/\/|www(?=\.))([-.\w]+)([^\s]*)$/i;
-const DEFAULT_SAVE_DIRECTORY = 'public';
-const DEFAULT_OUTPUT_DIRECTORY = '/remark-link-card/';
 
-const escapeAttribute = (value: string) =>
-  he.encode(value, {
-    useNamedReferences: true,
-  });
+const HTML_ESCAPES: Record<string, string> = {
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;',
+};
 
-const escapeHtmlText = (value: string) =>
-  he.encode(value, {
-    useNamedReferences: true,
-  });
+// Escapes text for both element content and quoted attribute values.
+const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (char) => HTML_ESCAPES[char]);
 
 const isParagraphNode = (value: unknown): value is ParagraphNode => {
   if (typeof value !== 'object' || value === null) {
@@ -111,16 +105,7 @@ export const getParagraphUrlCandidate = (node: ParagraphNode) => {
   return URL_ONLY_PATTERN.test(child.url) ? child.url : null;
 };
 
-const pendingOpenGraphRequests = new Map<string, ReturnType<typeof fetchOpenGraph>>();
-
-const fetchOpenGraph = async (targetUrl: string) => {
-  try {
-    const { result } = await ogs({ url: targetUrl, timeout: 10000 });
-    return result;
-  } catch {
-    return undefined;
-  }
-};
+const pendingOpenGraphRequests = new Map<string, Promise<OpenGraphData | undefined>>();
 
 const getOpenGraph = (targetUrl: string) => {
   const pending = pendingOpenGraphRequests.get(targetUrl);
@@ -130,89 +115,24 @@ const getOpenGraph = (targetUrl: string) => {
 
   // Share only in-flight requests. Later renders still fetch fresh metadata,
   // including after a failed request or while running the dev server.
-  const request = fetchOpenGraph(targetUrl).finally(() => {
-    pendingOpenGraphRequests.delete(targetUrl);
-  });
+  const request = fetchOpenGraph(targetUrl)
+    .catch(() => undefined)
+    .finally(() => {
+      pendingOpenGraphRequests.delete(targetUrl);
+    });
   pendingOpenGraphRequests.set(targetUrl, request);
   return request;
 };
 
-const downloadImage = async (url: string, saveDirectory: string) => {
-  let targetUrl: URL;
-  try {
-    targetUrl = new URL(url);
-  } catch {
-    return undefined;
-  }
-
-  const filename = sanitize(decodeURI(targetUrl.href));
-  const saveFilePath = path.join(saveDirectory, filename);
-
-  try {
-    await access(saveFilePath);
-    return filename;
-  } catch {
-    // Continue and write the file below.
-  }
-
-  await mkdir(saveDirectory, { recursive: true });
-
-  try {
-    const response = await fetch(targetUrl.href, {
-      headers: {
-        'User-Agent':
-          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/74.0.3729.169 Safari/537.36',
-      },
-    });
-
-    if (!response.ok) {
-      return undefined;
-    }
-
-    const arrayBuffer = await response.arrayBuffer();
-    await writeFile(saveFilePath, Buffer.from(arrayBuffer));
-    return filename;
-  } catch {
-    return undefined;
-  }
-};
-
 const fetchData = async (targetUrl: string, options?: LinkCardOptions) => {
-  const ogResult = await getOpenGraph(targetUrl);
+  const openGraph = await getOpenGraph(targetUrl);
   const parsedUrl = new URL(targetUrl);
 
-  const title = ogResult?.ogTitle || parsedUrl.hostname;
-  const description = ogResult?.ogDescription || '';
-
-  const faviconUrl = `https://www.google.com/s2/favicons?domain=${parsedUrl.hostname}`;
-  let faviconSrc = faviconUrl;
-
-  if (options?.cache) {
-    const faviconFilename = await downloadImage(
-      faviconUrl,
-      path.join(process.cwd(), DEFAULT_SAVE_DIRECTORY, DEFAULT_OUTPUT_DIRECTORY)
-    );
-    faviconSrc = faviconFilename
-      ? path.join(DEFAULT_OUTPUT_DIRECTORY, faviconFilename)
-      : faviconUrl;
-  }
-
-  let ogImageSrc = '';
-  if (ogResult?.ogImage?.url) {
-    if (options?.cache) {
-      const imageFilename = await downloadImage(
-        ogResult.ogImage.url,
-        path.join(process.cwd(), DEFAULT_SAVE_DIRECTORY, DEFAULT_OUTPUT_DIRECTORY)
-      );
-      ogImageSrc = imageFilename
-        ? path.join(DEFAULT_OUTPUT_DIRECTORY, imageFilename)
-        : ogResult.ogImage.url;
-    } else {
-      ogImageSrc = ogResult.ogImage.url;
-    }
-  }
-
-  const ogImageAlt = ogResult?.ogImage?.alt || title;
+  const title = openGraph?.title || parsedUrl.hostname;
+  const description = openGraph?.description || '';
+  const faviconSrc = `https://www.google.com/s2/favicons?domain=${parsedUrl.hostname}`;
+  const ogImageSrc = openGraph?.image?.url ?? '';
+  const ogImageAlt = openGraph?.image?.alt || title;
 
   let displayUrl = options?.shortenUrl ? parsedUrl.hostname : targetUrl;
   try {
@@ -233,14 +153,14 @@ const fetchData = async (targetUrl: string, options?: LinkCardOptions) => {
 };
 
 const createLinkCard = (data: Awaited<ReturnType<typeof fetchData>>) => {
-  const faviconSrc = escapeAttribute(data.faviconSrc);
-  const faviconAlt = escapeAttribute(`${data.title} favicon`);
-  const ogImageSrc = escapeAttribute(data.ogImageSrc);
-  const ogImageAlt = escapeAttribute(data.ogImageAlt);
-  const title = escapeHtmlText(data.title);
-  const description = escapeHtmlText(data.description);
-  const displayUrl = escapeHtmlText(data.displayUrl);
-  const url = escapeAttribute(data.url);
+  const faviconSrc = escapeHtml(data.faviconSrc);
+  const faviconAlt = escapeHtml(`${data.title} favicon`);
+  const ogImageSrc = escapeHtml(data.ogImageSrc);
+  const ogImageAlt = escapeHtml(data.ogImageAlt);
+  const title = escapeHtml(data.title);
+  const description = escapeHtml(data.description);
+  const displayUrl = escapeHtml(data.displayUrl);
+  const url = escapeHtml(data.url);
 
   const faviconElement = data.faviconSrc
     ? `<img class="rlc-favicon" src="${faviconSrc}" alt="${faviconAlt}" width="16" height="16">`
