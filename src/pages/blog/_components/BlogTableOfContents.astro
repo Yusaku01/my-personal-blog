@@ -52,52 +52,8 @@ function buildTocTree(headings: Heading[]): TocNode[] {
   return root.children;
 }
 
-function escapeHtml(value: string): string {
-  return value.replace(/[&<>"']/g, (char) => {
-    switch (char) {
-      case '&':
-        return '&amp;';
-      case '<':
-        return '&lt;';
-      case '>':
-        return '&gt;';
-      case '"':
-        return '&quot;';
-      case "'":
-        return '&#39;';
-      default:
-        return char;
-    }
-  });
-}
-
-function renderTocList(nodes: TocNode[]): string {
-  if (!nodes || nodes.length === 0) {
-    return '';
-  }
-
-  let html = '<ol class="toc-list">';
-
-  for (const node of nodes) {
-    const slug = escapeHtml(node.slug);
-    const text = escapeHtml(node.text);
-
-    html += '<li>';
-    html += `<a href="#${slug}" class="toc-link" data-toc-link="${slug}">${text}</a>`;
-
-    if (node.children.length > 0) {
-      html += renderTocList(node.children);
-    }
-    html += '</li>';
-  }
-
-  html += '</ol>';
-  return html;
-}
-
 const filteredHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
 const tocTree = buildTocTree(filteredHeadings);
-const tocHtml = renderTocList(tocTree);
 const hasEnoughHeadings = filteredHeadings.length >= 2;
 const panelId = `blog-toc-panel-${locale}`;
 ---
@@ -141,8 +97,28 @@ const panelId = `blog-toc-panel-${locale}`;
 
       <nav class="toc-panel-body" aria-label={tocText[locale].label} data-toc-nav>
         <p class="toc-desktop-title">{tocText[locale].label}</p>
-        {/* eslint-disable-next-line astro/no-set-html-directive */}
-        <div set:html={tocHtml} />
+        <div>
+          <ol class="toc-list">
+            {tocTree.map((node) => (
+              <li>
+                <a href={`#${node.slug}`} class="toc-link" data-toc-link={node.slug}>
+                  {node.text}
+                </a>
+                {node.children.length > 0 && (
+                  <ol class="toc-list">
+                    {node.children.map((child) => (
+                      <li>
+                        <a href={`#${child.slug}`} class="toc-link" data-toc-link={child.slug}>
+                          {child.text}
+                        </a>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+              </li>
+            ))}
+          </ol>
+        </div>
       </nav>
     </div>
   </div>
