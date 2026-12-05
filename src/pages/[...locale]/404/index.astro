@@ -2,8 +2,33 @@
 export const prerender = true;
 import Layout from '@/layouts/Layout.astro';
 import HeroSection from '@/pages/_components/Hero/HeroSection.astro';
+import { getLocaleStaticPaths, localizedPath, type Locale } from '@/lib/i18n';
 
 export const transition = { name: 'fade' };
+
+export const getStaticPaths = getLocaleStaticPaths;
+
+const pageText = {
+  ja: {
+    description:
+      'お探しのページは見つかりませんでした。URLをご確認いただくか、ブログ一覧から目的のページをお探しください。',
+    title: 'お探しのページは見つかりませんでした',
+    body: 'URL が変更されたか、記事やページが削除された可能性があります。トップページやブログ一覧から辿り直していただくと見つかる場合があります。',
+    home: 'ホームへ戻る',
+    blog: 'ブログを見る',
+  },
+  en: {
+    description:
+      'The page you were looking for could not be found. Check the URL or browse the blog to find what you need.',
+    title: 'The page you were looking for could not be found',
+    body: 'The URL may have changed, or the page may have been removed. Try starting again from the home page or the blog.',
+    home: 'Back to home',
+    blog: 'Browse the blog',
+  },
+} satisfies Record<Locale, Record<'description' | 'title' | 'body' | 'home' | 'blog', string>>;
+
+const { locale } = Astro.props as { locale: Locale };
+const text = pageText[locale];
 
 Astro.response.status = 404;
 Astro.response.statusText = 'Not found';
@@ -11,7 +36,8 @@ Astro.response.statusText = 'Not found';
 
 <Layout
   title="404 | SAKUSPACE"
-  description="お探しのページは見つかりませんでした。URLをご確認いただくか、ブログ一覧から目的のページをお探しください。"
+  description={text.description}
+  locale={locale}
   robots="noindex, nofollow"
 >
   <HeroSection title="404" />
@@ -22,19 +48,15 @@ Astro.response.statusText = 'Not found';
         <div class="not-found-grid">
           <div class="not-found-content">
             <p class="not-found-kicker">PAGE NOT FOUND</p>
-            <h2 class="not-found-title">お探しのページは見つかりませんでした</h2>
-            <p class="not-found-description">
-              URL
-              が変更されたか、記事やページが削除された可能性があります。トップページやブログ一覧から辿り直していただくと見つかる場合があります。
-            </p>
+            <h2 class="not-found-title">{text.title}</h2>
+            <p class="not-found-description">{text.body}</p>
 
             <div class="not-found-actions">
-              <a href="/" class="primary-link not-found-primary">
-                ホームへ戻る
+              <a href={localizedPath('/', locale)} class="primary-link not-found-primary">
+                {text.home}
               </a>
-              <a href="/blog" class="not-found-secondary">
-                {' '}
-                ブログを見る{' '}
+              <a href={localizedPath('/blog', locale)} class="not-found-secondary">
+                {text.blog}
               </a>
             </div>
           </div>

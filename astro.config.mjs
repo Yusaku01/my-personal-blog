@@ -4,6 +4,7 @@ import { unified } from '@astrojs/markdown-remark';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import { visualizer } from 'rollup-plugin-visualizer';
+import { localizedNotFoundPages } from './src/lib/integrations/localizedNotFoundPages.ts';
 import {
   markdownRehypePlugins,
   markdownSyntaxHighlight,
@@ -100,6 +101,7 @@ export default defineConfig({
   },
   integrations: [
     mdx(),
+    localizedNotFoundPages(),
     sitemap({
       i18n: {
         defaultLocale: 'ja',
