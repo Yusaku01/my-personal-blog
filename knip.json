@@ -1,13 +1,15 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": ["textlint.config.blog-base.cjs", "textlint.config.blog-tech.cjs"],
+  "entry": [
+    "textlint.config.blog-base.cjs",
+    "textlint.config.blog-tech.cjs"
+  ],
   "rules": {
     "files": "warn",
     "exports": "warn",
     "types": "warn"
   },
   "ignoreDependencies": [
-    "@astrojs/check",
     "@fontsource/zen-kaku-gothic-new",
     "textlint.*",
     "@phosphor-icons/core"
