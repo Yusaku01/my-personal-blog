@@ -1,99 +1,62 @@
-# Personal Blog & Portfolio
+<p align="center">
+  <a href="https://github.com/Yusaku01/my-personal-blog/actions/workflows/lint-format.yml"><img src="https://github.com/Yusaku01/my-personal-blog/actions/workflows/lint-format.yml/badge.svg?branch=main" alt="Lint &amp; Format"></a>
+  <a href="https://saku-space.com"><img src="https://img.shields.io/badge/site-saku--space.com-1e2b27.svg" alt="saku-space.com"></a>
+</p>
 
-Astro・MDX・TypeScript で構築した個人ブログ / ポートフォリオです。日本語・英語の 2 言語で記事とプロフィールを公開しています。Cloudflare Workers（`@astrojs/cloudflare`、`output: 'server'`）にデプロイしています。
+# SAKUSPACE
 
-## 特徴
+> Astro・MDX・TypeScript で構築した個人ブログ / ポートフォリオ（[saku-space.com](https://saku-space.com)）。
 
-- 日本語 / 英語のブログ記事（Markdown / MDX、脚注、リンクカード、コードのファイル名表示）
-- ブログ内検索、RSS、サイトマップ、OGP 画像の自動生成
-- プロフィールページと、Qiita / Zenn などの外部フィードを集めた Finds ページ
-- 問い合わせフォーム（Cloudflare Turnstile、D1 への保存、Email 通知、レート制限）
-- CSS Variables と scoped CSS によるスタイリング、ダークモード対応
+- 日本語 / 英語のブログ記事（MDX・リンクカード・脚注・コードファイル名表示・Qiita / Zenn 連携）、ブログ内検索、RSS、サイトマップ、OGP 画像生成
+- プロフィールと外部フィードをまとめた Finds ページ、ダークモード対応
+- Cloudflare Workers 上の問い合わせフォーム（Turnstile・D1・Email・Rate Limiting）
+- Astro・MDX・TypeScript・Cloudflare Workers 製。ツール管理は [`mise.toml`](mise.toml)（Node / pnpm / hk）、検査は oxlint・oxfmt・textlint・knip・Vitest・`node:test` と [`hk.pkl`](hk.pkl) の Git hooks
 
-## 技術スタック
+## クイックスタート
 
-- [Astro](https://astro.build/) / MDX / TypeScript
-- [Cloudflare Workers](https://developers.cloudflare.com/workers/)（D1・Email・Rate Limiting・Turnstile）
-- [Vitest](https://vitest.dev/) と Node の test runner によるテスト
-- ESLint・Prettier・textlint・knip による静的検査
-- [Resvg](https://github.com/yisibl/resvg-js)（OGP 画像生成）
+Node・pnpm・hk のバージョンは [`mise.toml`](mise.toml) で管理しています。
 
-Node と pnpm のバージョンは `mise.toml` と `package.json` の `packageManager` を参照してください。
-
-## プロジェクト構造
-
-```text
-/
-├── src/
-│   ├── actions/     # Astro Actions（問い合わせフォーム）
-│   ├── assets/      # 画像などの静的アセット
-│   ├── components/  # UI コンポーネント
-│   ├── content/     # blog（ja / en）・profile・findsFeed
-│   ├── layouts/     # ページレイアウト
-│   ├── lib/         # ドメインロジック（blog / contact / markdown / remark / rehype など）
-│   ├── pages/       # ルーティング
-│   ├── scripts/     # クライアント側スクリプト
-│   └── styles/      # グローバルスタイル・CSS Variables
-├── scripts/         # OGP 生成・ブログ記事の textlint 実行
-├── migrations/      # D1（問い合わせ保存用）のマイグレーション
-├── tests/           # Vitest / Node のテスト
-└── public/          # 静的ファイル（画像・OGP など）
-```
-
-## セットアップ
-
-1. 依存関係をインストールします。
-
-```bash
+```sh
+mise install
 pnpm install
-```
-
-2. 必要に応じて `.env` を作成し、環境変数を設定します（下記）。
-
-3. 開発サーバーを起動します。
-
-```bash
 pnpm run dev
 ```
 
-### 環境変数
+## 環境変数
 
-| 変数                        | 用途                                                       |
-| :-------------------------- | :--------------------------------------------------------- |
-| `CONTACT_TO_EMAIL`          | 問い合わせの通知先アドレス                                 |
-| `CONTACT_FROM_EMAIL`        | 問い合わせ通知の送信元アドレス                             |
-| `TURNSTILE_SECRET_KEY`      | Turnstile のシークレットキー（サーバー側の検証用）         |
-| `PUBLIC_TURNSTILE_SITE_KEY` | Turnstile のサイトキー（クライアントに公開）               |
-| `QIITA_API_ENDPOINT`        | Qiita API の endpoint（既定は `https://qiita.com/api/v2`） |
-| `QIITA_USERNAME`            | Finds ページで取得する Qiita のユーザー名                  |
-| `ZENN_API_ENDPOINT`         | Zenn API の endpoint（既定は `https://zenn.dev/api`）      |
-| `ZENN_USERNAME`             | Finds ページで取得する Zenn のユーザー名                   |
+| 変数                        | 用途                                                          |
+| --------------------------- | ------------------------------------------------------------- |
+| `CONTACT_TO_EMAIL`          | 問い合わせ通知の送信先メールアドレス                          |
+| `CONTACT_FROM_EMAIL`        | 問い合わせ通知の送信元メールアドレス                          |
+| `TURNSTILE_SECRET_KEY`      | Turnstile 検証用シークレットキー（サーバー側）                |
+| `PUBLIC_TURNSTILE_SITE_KEY` | Turnstile サイトキー（クライアント公開）                      |
+| `QIITA_API_ENDPOINT`        | Qiita API エンドポイント（既定: `https://qiita.com/api/v2`）  |
+| `QIITA_USERNAME`            | Qiita 記事取得対象のユーザー名                                |
+| `ZENN_API_ENDPOINT`         | Zenn API エンドポイント（既定: `https://zenn.dev/api`）       |
+| `ZENN_USERNAME`             | Zenn 記事・スクラップ取得対象のユーザー名（既定: `saku2323`） |
 
-本番の `CONTACT_TO_EMAIL`・`CONTACT_FROM_EMAIL`・`PUBLIC_TURNSTILE_SITE_KEY` は `wrangler.jsonc` の `vars` で、D1・Email・Rate Limiting の binding も同ファイルで管理しています。シークレットはコミットしないでください。クライアントに公開する値にだけ `PUBLIC_` を付けます。
+本番の `vars` と D1・Email・Rate Limiting の binding は [`wrangler.jsonc`](wrangler.jsonc) で管理しています。シークレットはコミットせず、クライアント公開値にだけ `PUBLIC_` を付けます。
 
 ## コマンド
 
-| コマンド                     | 説明                                   |
-| :--------------------------- | :------------------------------------- |
-| `pnpm run dev`               | 開発サーバーを起動（`localhost:4321`） |
-| `pnpm run build`             | 本番用ビルドを生成（`./dist/`）        |
-| `pnpm run preview`           | ビルドしたサイトをプレビュー           |
-| `pnpm run generate-ogp`      | OGP 画像を生成                         |
-| `pnpm run build:with-ogp`    | OGP 画像を生成してからビルド           |
-| `pnpm run build:cloudflare`  | Cloudflare 向けに OGP 付きでビルド     |
-| `pnpm run lint`              | ESLint                                 |
-| `pnpm run astro check`       | Astro・型・コンテンツの検査            |
-| `pnpm run lint:text:blog`    | ブログ記事の textlint                  |
-| `pnpm run lint:deps`         | 未使用の依存・ファイルを knip で検査   |
-| `pnpm run format:check`      | Prettier の整形確認                    |
-| `pnpm run test`              | Node のテストと Vitest を実行          |
-| `pnpm run db:migrate:local`  | D1 のマイグレーションをローカルに適用  |
-| `pnpm run db:migrate:remote` | D1 のマイグレーションを本番に適用      |
+| コマンド                     | 用途                                         |
+| ---------------------------- | -------------------------------------------- |
+| `pnpm run dev`               | 開発サーバーを起動                           |
+| `pnpm run build`             | 本番ビルドを生成                             |
+| `pnpm run preview`           | ビルド結果をプレビュー                       |
+| `pnpm run lint`              | oxlint で静的検査                            |
+| `pnpm run typecheck`         | Astro・TypeScript の型 / コンテンツ検査      |
+| `pnpm run test`              | `node:test` と Vitest を実行                 |
+| `pnpm run lint:text:blog`    | ブログ記事の textlint                        |
+| `pnpm run generate-ogp`      | OGP 画像を生成                               |
+| `pnpm run build:cloudflare`  | OGP 生成込みで Cloudflare Workers 向けビルド |
+| `pnpm run db:migrate:local`  | D1 マイグレーションをローカルに適用          |
+| `pnpm run db:migrate:remote` | D1 マイグレーションを本番に適用              |
 
-## デプロイ
+## 構成とデプロイ
 
-Cloudflare Workers にデプロイします。Build command は `pnpm run build:cloudflare` です。`wrangler.jsonc` は `./dist/client` を静的アセットとして配信し、問い合わせ関連のパス（`/contact` と `/en/contact`）は Worker を先に実行します。問い合わせページは SSR（`prerender = false`）のままにしてください。
+`src/pages/[...locale]/` から日本語（プレフィックスなし）と英語（`/en`）のルートを共通生成し、ドメインロジックは `src/lib/`、記事・プロフィール・フィード定義は `src/content/`（スキーマは [`src/content.config.ts`](src/content.config.ts)）に置いています。問い合わせページのみ SSR（`prerender = false`）とし、Cloudflare Workers Builds で `pnpm run build:cloudflare` によりデプロイします。開発ルールや運用方針は [`AGENTS.md`](AGENTS.md) を参照してください。
 
-## 記事の追加
+## ライセンス
 
-記事は `src/content/blog/ja/`（日本語）と `src/content/blog/en/`（英語）に、kebab-case のファイル名で置きます。frontmatter は `src/content.config.ts` の schema に合わせます。`_` で始まるファイルは非公開のドラフトとして Git の管理対象外になります。
+© Yusaku Nagatani. All rights reserved. 本リポジトリのコンテンツおよびコードの無断利用・転載を禁じます。
