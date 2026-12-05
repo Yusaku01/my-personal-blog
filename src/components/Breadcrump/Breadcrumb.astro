@@ -45,33 +45,31 @@ const isHomePage = pathname === '/';
 const isLocalizedHomePage = pathname === '/en' || pathname === '/en/';
 ---
 
-{
-  !isHomePage && !isLocalizedHomePage && (
-    <nav aria-label={locale === 'ja' ? 'パンくずリスト' : 'Breadcrumb'} class="breadcrumb">
-      <div class="breadcrumb__container">
-        <ol class="breadcrumb__list">
-          {breadcrumbItems.map((item, index) => (
-            <li class="breadcrumb__item">
-              {index > 0 && <span class="breadcrumb__separator">＞</span>}
-              {index === breadcrumbItems.length - 1 ? (
-                <span class="breadcrumb__current" aria-current="page">
-                  {item.label}
-                </span>
-              ) : (
-                <a href={item.path} class="breadcrumb__link">
-                  {item.path === localizedPath('/', locale) && (
-                    <span class="breadcrumb__home-icon ui-icon ui-icon--home" aria-hidden="true" />
-                  )}
-                  {item.label}
-                </a>
-              )}
-            </li>
-          ))}
-        </ol>
-      </div>
-    </nav>
-  )
-}
+{!isHomePage && !isLocalizedHomePage && (
+  <nav aria-label={locale === 'ja' ? 'パンくずリスト' : 'Breadcrumb'} class="breadcrumb">
+    <div class="breadcrumb__container">
+      <ol class="breadcrumb__list">
+        {breadcrumbItems.map((item, index) => (
+          <li class="breadcrumb__item">
+            {index > 0 && <span class="breadcrumb__separator">＞</span>}
+            {index === breadcrumbItems.length - 1 ? (
+              <span class="breadcrumb__current" aria-current="page">
+                {item.label}
+              </span>
+            ) : (
+              <a href={item.path} class="breadcrumb__link">
+                {item.path === localizedPath('/', locale) && (
+                  <span class="breadcrumb__home-icon ui-icon ui-icon--home" aria-hidden="true" />
+                )}
+                {item.label}
+              </a>
+            )}
+          </li>
+        ))}
+      </ol>
+    </div>
+  </nav>
+)}
 
 <style>
   .breadcrumb {

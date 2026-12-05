@@ -24,19 +24,17 @@ const localizedEntries = entries.map((entry) => (locale === 'en' && entry.en ? e
 ---
 
 <ol class="profile-timeline">
-  {
-    localizedEntries.map((entry) => (
-      <li class="profile-timeline__item">
-        <span class="profile-timeline__marker" aria-hidden="true" />
-        <div>
-          <p class="profile-timeline__period">{entry.period}</p>
-          <h3 class="profile-timeline__title">{entry.title}</h3>
-          {entry.role && <p class="profile-timeline__role">{entry.role}</p>}
-          {entry.description && <p class="profile-timeline__description">{entry.description}</p>}
-        </div>
-      </li>
-    ))
-  }
+  {localizedEntries.map((entry) => (
+    <li class="profile-timeline__item">
+      <span class="profile-timeline__marker" aria-hidden="true" />
+      <div>
+        <p class="profile-timeline__period">{entry.period}</p>
+        <h3 class="profile-timeline__title">{entry.title}</h3>
+        {entry.role && <p class="profile-timeline__role">{entry.role}</p>}
+        {entry.description && <p class="profile-timeline__description">{entry.description}</p>}
+      </div>
+    </li>
+  ))}
 </ol>
 
 <style>

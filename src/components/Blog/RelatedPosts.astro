@@ -11,34 +11,32 @@ interface RelatedPostsProps {
 const { posts, locale = 'ja' } = Astro.props as RelatedPostsProps;
 ---
 
-{
-  posts.length > 0 && (
-    <section class="related-posts">
-      <h2 class="related-posts__heading">{uiText.blog.relatedPosts[locale]}</h2>
-      <ul class="related-posts__list">
-        {posts.map((post) => {
-          const publishDate = new Date(post.publishDate);
-          const excerpt = post.excerpt?.trim();
+{posts.length > 0 && (
+  <section class="related-posts">
+    <h2 class="related-posts__heading">{uiText.blog.relatedPosts[locale]}</h2>
+    <ul class="related-posts__list">
+      {posts.map((post) => {
+        const publishDate = new Date(post.publishDate);
+        const excerpt = post.excerpt?.trim();
 
-          return (
-            <li>
-              <a href={post.url} class="related-posts__link">
-                <span>
-                  <span class="related-posts__title">{post.title}</span>
-                  {excerpt && <span class="related-posts__excerpt">{excerpt}</span>}
-                </span>
-                <span class="related-posts__meta">
-                  <time datetime={publishDate.toISOString()}>{formatPublishDate(publishDate)}</time>
-                  <span class="ui-icon ui-icon--arrow related-posts__arrow" aria-hidden="true" />
-                </span>
-              </a>
-            </li>
-          );
-        })}
-      </ul>
-    </section>
-  )
-}
+        return (
+          <li>
+            <a href={post.url} class="related-posts__link">
+              <span>
+                <span class="related-posts__title">{post.title}</span>
+                {excerpt && <span class="related-posts__excerpt">{excerpt}</span>}
+              </span>
+              <span class="related-posts__meta">
+                <time datetime={publishDate.toISOString()}>{formatPublishDate(publishDate)}</time>
+                <span class="ui-icon ui-icon--arrow related-posts__arrow" aria-hidden="true" />
+              </span>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  </section>
+)}
 
 <style>
   .related-posts {

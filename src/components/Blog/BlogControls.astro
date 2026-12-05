@@ -57,30 +57,27 @@ const searchIndexUrl = localizedPath('/search-index.json', locale);
       hidden
       class="blog-controls__history"
       aria-label={uiText.blog.searchHistory[locale]}
-    >
-    </div>
+    ></div>
   </form>
   <p data-blog-search-error hidden class="blog-controls__error" role="status">
     {uiText.blog.searchError[locale]}
   </p>
 
   <div class="blog-controls__tabs">
-    {
-      tabs.map((tab) => {
-        const isActive = activePath === normalizePath(tab.href);
-        return (
-          <a
-            href={buildBlogTabHref(tab.href, currentQuery)}
-            data-blog-tab
-            data-blog-base-href={tab.href}
-            class="blog-controls__tab"
-            aria-current={isActive ? 'page' : undefined}
-          >
-            {tab.label}
-          </a>
-        );
-      })
-    }
+    {tabs.map((tab) => {
+      const isActive = activePath === normalizePath(tab.href);
+      return (
+        <a
+          href={buildBlogTabHref(tab.href, currentQuery)}
+          data-blog-tab
+          data-blog-base-href={tab.href}
+          class="blog-controls__tab"
+          aria-current={isActive ? 'page' : undefined}
+        >
+          {tab.label}
+        </a>
+      );
+    })}
   </div>
 
   <div class="blog-controls__rss">
@@ -92,48 +89,40 @@ const searchIndexUrl = localizedPath('/search-index.json', locale);
         fill="currentColor"
         viewBox="0 0 16 16"
       >
-        <path
-          d="M5.5 12a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zm-3-8.5a1 1 0 0 1 1-1c5.523 0 10 4.477 10 10a1 1 0 1 1-2 0 8 8 0 0 0-8-8 1 1 0 0 1-1-1zm0 4a1 1 0 0 1 1-1 6 6 0 0 1 6 6 1 1 0 1 1-2 0 4 4 0 0 0-4-4 1 1 0 0 1-1-1z"
-        ></path>
+        <path d="M5.5 12a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zm-3-8.5a1 1 0 0 1 1-1c5.523 0 10 4.477 10 10a1 1 0 1 1-2 0 8 8 0 0 0-8-8 1 1 0 0 1-1-1zm0 4a1 1 0 0 1 1-1 6 6 0 0 1 6 6 1 1 0 1 1-2 0 4 4 0 0 0-4-4 1 1 0 0 1-1-1z"></path>
       </svg>
       {uiText.blog.rss[locale]}
     </a>
   </div>
 
   <div data-blog-empty class="blog-controls__empty" hidden={initialSearchState.matchedCount > 0}>
-    <p class="blog-controls__empty-message">
-      {uiText.blog.empty[locale]}
-    </p>
+    <p class="blog-controls__empty-message">{uiText.blog.empty[locale]}</p>
   </div>
 
   <div class="grid-fluid-cards grid-fluid-cards-blog" id="blog-post-grid">
-    {
-      posts.map((post, index) => (
-        <div
-          data-post-wrapper
-          data-index={index}
-          data-post-url={post.url}
-          hidden={initialSearchState.hiddenStates[index]}
-        >
-          <PostCard {...post} index={index} locale={locale} />
-        </div>
-      ))
-    }
+    {posts.map((post, index) => (
+      <div
+        data-post-wrapper
+        data-index={index}
+        data-post-url={post.url}
+        hidden={initialSearchState.hiddenStates[index]}
+      >
+        <PostCard {...post} index={index} locale={locale} />
+      </div>
+    ))}
   </div>
 
-  {
-    hasMorePosts && (
-      <div
-        class="blog-controls__more"
-        hidden={!initialSearchState.shouldShowLoadMore}
-        data-blog-load-more-container
-      >
-        <button data-blog-load-more class="blog-controls__load-more" type="button">
-          {uiText.blog.loadMore[locale]}
-        </button>
-      </div>
-    )
-  }
+  {hasMorePosts && (
+    <div
+      class="blog-controls__more"
+      hidden={!initialSearchState.shouldShowLoadMore}
+      data-blog-load-more-container
+    >
+      <button data-blog-load-more class="blog-controls__load-more" type="button">
+        {uiText.blog.loadMore[locale]}
+      </button>
+    </div>
+  )}
 </div>
 
 <style>

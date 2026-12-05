@@ -7,15 +7,13 @@ interface Props {
 const { showHero = true, title = 'SAKUSPACE' } = Astro.props;
 ---
 
-{
-  showHero && (
-    <div class="hero-section" role="banner">
-      <div class="hero-section__container">
-        <h1 class="hero-section__title">{title}</h1>
-      </div>
+{showHero && (
+  <div class="hero-section" role="banner">
+    <div class="hero-section__container">
+      <h1 class="hero-section__title">{title}</h1>
     </div>
-  )
-}
+  </div>
+)}
 
 <style>
   .hero-section {

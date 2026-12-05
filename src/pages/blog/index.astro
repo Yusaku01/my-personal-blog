@@ -31,18 +31,16 @@ const primaryThumbnailHref =
   title="BLOG | SAKUSPACE"
   description="個人ブログ、Zenn（Scrap含む）、Qiitaの投稿をまとめた記事一覧。最新順で掲載しています。"
 >
-  {
-    primaryThumbnailHref && (
-      <link
-        slot="head"
-        rel="preload"
-        as="image"
-        href={primaryThumbnailHref}
-        fetchpriority="high"
-        crossorigin="anonymous"
-      />
-    )
-  }
+  {primaryThumbnailHref && (
+    <link
+      slot="head"
+      rel="preload"
+      as="image"
+      href={primaryThumbnailHref}
+      fetchpriority="high"
+      crossorigin="anonymous"
+    />
+  )}
   <HeroSection title="BLOG" />
   <div class="blog-list-page">
     <BlogControls

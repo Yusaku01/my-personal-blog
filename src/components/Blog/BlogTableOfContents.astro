@@ -102,50 +102,48 @@ const hasEnoughHeadings = filteredHeadings.length >= 2;
 const panelId = `blog-toc-panel-${locale}`;
 ---
 
-{
-  hasEnoughHeadings && (
-    <div
-      class="toc-root"
-      data-toc-root
-      data-toc-label={tocText[locale].label}
-      data-toc-open-label={tocText[locale].openLabel}
-      data-toc-close-label={tocText[locale].closeLabel}
+{hasEnoughHeadings && (
+  <div
+    class="toc-root"
+    data-toc-root
+    data-toc-label={tocText[locale].label}
+    data-toc-open-label={tocText[locale].openLabel}
+    data-toc-close-label={tocText[locale].closeLabel}
+  >
+    <button
+      class="toc-mobile-bar"
+      type="button"
+      aria-expanded="false"
+      aria-controls={panelId}
+      aria-label={tocText[locale].openLabel}
+      data-toc-toggle
     >
-      <button
-        class="toc-mobile-bar"
-        type="button"
-        aria-expanded="false"
-        aria-controls={panelId}
-        aria-label={tocText[locale].openLabel}
-        data-toc-toggle
-      >
-        <span class="toc-mobile-btn">
-          <span class="ui-icon ui-icon--list" aria-hidden="true" />
-          <span>{tocText[locale].label}</span>
-        </span>
-      </button>
+      <span class="toc-mobile-btn">
+        <span class="ui-icon ui-icon--list" aria-hidden="true" />
+        <span>{tocText[locale].label}</span>
+      </span>
+    </button>
 
-      <div class="toc-panel-backdrop" aria-hidden="true" data-toc-backdrop />
+    <div class="toc-panel-backdrop" aria-hidden="true" data-toc-backdrop />
 
-      <div class="toc-panel" id={panelId} data-toc-panel>
-        <div class="toc-panel-header">
-          <span class="toc-panel-title">{tocText[locale].label}</span>
-          <button
-            class="toc-panel-close"
-            type="button"
-            aria-label={tocText[locale].closeLabel}
-            data-toc-close
-          >
-            <span class="ui-icon ui-icon--close" aria-hidden="true" />
-          </button>
-        </div>
-
-        <nav class="toc-panel-body" aria-label={tocText[locale].label} data-toc-nav>
-          <p class="toc-desktop-title">{tocText[locale].label}</p>
-          {/* eslint-disable-next-line astro/no-set-html-directive */}
-          <div set:html={tocHtml} />
-        </nav>
+    <div class="toc-panel" id={panelId} data-toc-panel>
+      <div class="toc-panel-header">
+        <span class="toc-panel-title">{tocText[locale].label}</span>
+        <button
+          class="toc-panel-close"
+          type="button"
+          aria-label={tocText[locale].closeLabel}
+          data-toc-close
+        >
+          <span class="ui-icon ui-icon--close" aria-hidden="true" />
+        </button>
       </div>
+
+      <nav class="toc-panel-body" aria-label={tocText[locale].label} data-toc-nav>
+        <p class="toc-desktop-title">{tocText[locale].label}</p>
+        {/* eslint-disable-next-line astro/no-set-html-directive */}
+        <div set:html={tocHtml} />
+      </nav>
     </div>
-  )
-}
+  </div>
+)}

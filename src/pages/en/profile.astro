@@ -42,28 +42,24 @@ const timeline = profile.timeline ?? [];
               fetchpriority="high"
             />
             <div class="profile-identity">
-              <p class="profile-name">
-                {uiText.profile.name[locale]}
-              </p>
-              <p class="profile-role">
-                {uiText.profile.role[locale]}
-              </p>
+              <p class="profile-name">{uiText.profile.name[locale]}</p>
+              <p class="profile-role">{uiText.profile.role[locale]}</p>
             </div>
           </div>
 
           <ProfileSection title={uiText.profile.aboutTitle[locale]}>
             <div class="profile-about profile-about--spaced">
-              {uiText.profile.aboutBody.en.map((paragraph) => <p>{paragraph}</p>)}
+              {uiText.profile.aboutBody.en.map((paragraph) => (
+                <p>{paragraph}</p>
+              ))}
             </div>
           </ProfileSection>
 
-          {
-            timeline.length > 0 && (
-              <ProfileSection title={uiText.profile.timelineTitle[locale]}>
-                <ProfileTimeline entries={timeline} locale={locale} />
-              </ProfileSection>
-            )
-          }
+          {timeline.length > 0 && (
+            <ProfileSection title={uiText.profile.timelineTitle[locale]}>
+              <ProfileTimeline entries={timeline} locale={locale} />
+            </ProfileSection>
+          )}
         </div>
       </div>
     </div>

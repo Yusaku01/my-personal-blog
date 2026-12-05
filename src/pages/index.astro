@@ -23,24 +23,20 @@ const POSTS_PER_SECTION = 4;
       <section class="home-section">
         <SectionHeading title="BLOG" />
         <div class="grid-fluid-cards">
-          {
-            allPosts
-              .slice(0, POSTS_PER_SECTION)
-              .map((post) => (
-                <PostCard
-                  title={post.title}
-                  url={post.url}
-                  publishDate={post.publishDate}
-                  excerpt={post.excerpt}
-                  platform={post.platform}
-                  isExternal={post.isExternal}
-                  thumbnail={post.thumbnail}
-                  tags={post.tags || []}
-                  showTags={false}
-                  locale={locale}
-                />
-              ))
-          }
+          {allPosts.slice(0, POSTS_PER_SECTION).map((post) => (
+            <PostCard
+              title={post.title}
+              url={post.url}
+              publishDate={post.publishDate}
+              excerpt={post.excerpt}
+              platform={post.platform}
+              isExternal={post.isExternal}
+              thumbnail={post.thumbnail}
+              tags={post.tags || []}
+              showTags={false}
+              locale={locale}
+            />
+          ))}
         </div>
         <div class="home-blog-action">
           <a href={localizedPath('/blog', locale)} class="primary-link">
@@ -60,15 +56,9 @@ const POSTS_PER_SECTION = 4;
               className="home-profile-avatar"
             />
             <div class="home-profile-copy">
-              <h3 class="home-profile-name">
-                {uiText.profile.name[locale]}
-              </h3>
-              <p class="home-profile-role">
-                {uiText.profile.role[locale]}
-              </p>
-              <p class="home-profile-intro">
-                {uiText.profile.intro[locale]}
-              </p>
+              <h3 class="home-profile-name">{uiText.profile.name[locale]}</h3>
+              <p class="home-profile-role">{uiText.profile.role[locale]}</p>
+              <p class="home-profile-intro">{uiText.profile.intro[locale]}</p>
             </div>
           </div>
           <div class="home-profile-action">

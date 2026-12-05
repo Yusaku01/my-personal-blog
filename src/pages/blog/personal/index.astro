@@ -25,18 +25,16 @@ const primaryThumbnailImage = primaryThumbnail
   title="BLOG（個人ブログ）| SAKUSPACE"
   description="SAKUSPACEの個人ブログ記事一覧。最新順で個人ブログのみを掲載しています。"
 >
-  {
-    primaryThumbnailImage && (
-      <link
-        slot="head"
-        rel="preload"
-        as="image"
-        href={primaryThumbnailImage.src}
-        fetchpriority="high"
-        crossorigin="anonymous"
-      />
-    )
-  }
+  {primaryThumbnailImage && (
+    <link
+      slot="head"
+      rel="preload"
+      as="image"
+      href={primaryThumbnailImage.src}
+      fetchpriority="high"
+      crossorigin="anonymous"
+    />
+  )}
   <HeroSection title="BLOG" />
   <div class="blog-list-page">
     <BlogControls

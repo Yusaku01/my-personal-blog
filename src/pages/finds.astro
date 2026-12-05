@@ -22,57 +22,54 @@ const feeds = feedEntries.flatMap((entry) => entry.data.feeds).filter((feed) => 
         <SectionHeading title="What is FINDS" />
         <div class="finds-intro">
           <p>
-            {uiText.finds.description[locale]}<br />
+            {uiText.finds.description[locale]}
+            <br />
             {uiText.finds.recommendation[locale]}
           </p>
-          <p class="finds-copyright">
-            {uiText.finds.copyright[locale]}
-          </p>
+          <p class="finds-copyright">{uiText.finds.copyright[locale]}</p>
         </div>
       </section>
 
       <section class="finds-feeds-section">
         <SectionHeading title="Feeds I Follow" />
         <div class="finds-feeds grid-fluid-cards-compact">
-          {
-            feeds.map((feed) => (
-              <div class="finds-feed">
-                <div class="finds-feed-header">
-                  <h3 class="finds-feed-name">
-                    {feed.nameUrl ? (
-                      <a
-                        href={feed.nameUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="finds-feed-link"
-                      >
-                        {feed.name}
-                      </a>
-                    ) : (
-                      feed.name
-                    )}
-                  </h3>
-                  {feed.tags.length > 0 && (
-                    <div class="finds-feed-tags">
-                      {feed.tags.map((tag) => (
-                        <span class="finds-feed-tag">{tag}</span>
-                      ))}
-                    </div>
+          {feeds.map((feed) => (
+            <div class="finds-feed">
+              <div class="finds-feed-header">
+                <h3 class="finds-feed-name">
+                  {feed.nameUrl ? (
+                    <a
+                      href={feed.nameUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="finds-feed-link"
+                    >
+                      {feed.name}
+                    </a>
+                  ) : (
+                    feed.name
                   )}
-                </div>
-                {feed.description && <p class="finds-feed-description">{feed.description}</p>}
-                <a
-                  href={feed.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="finds-feed-subscribe"
-                >
-                  {uiText.finds.subscribe[locale]}
-                  <span class="ui-icon ui-icon--external finds-feed-external" aria-hidden="true" />
-                </a>
+                </h3>
+                {feed.tags.length > 0 && (
+                  <div class="finds-feed-tags">
+                    {feed.tags.map((tag) => (
+                      <span class="finds-feed-tag">{tag}</span>
+                    ))}
+                  </div>
+                )}
               </div>
-            ))
-          }
+              {feed.description && <p class="finds-feed-description">{feed.description}</p>}
+              <a
+                href={feed.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="finds-feed-subscribe"
+              >
+                {uiText.finds.subscribe[locale]}
+                <span class="ui-icon ui-icon--external finds-feed-external" aria-hidden="true" />
+              </a>
+            </div>
+          ))}
         </div>
       </section>
     </div>

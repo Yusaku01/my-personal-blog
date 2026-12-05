@@ -34,18 +34,16 @@ const primaryThumbnailHref =
   description="Zenn posts and scraps by SAKUSPACE in chronological order."
   locale={locale}
 >
-  {
-    primaryThumbnailHref && (
-      <link
-        slot="head"
-        rel="preload"
-        as="image"
-        href={primaryThumbnailHref}
-        fetchpriority="high"
-        crossorigin="anonymous"
-      />
-    )
-  }
+  {primaryThumbnailHref && (
+    <link
+      slot="head"
+      rel="preload"
+      as="image"
+      href={primaryThumbnailHref}
+      fetchpriority="high"
+      crossorigin="anonymous"
+    />
+  )}
   <HeroSection title="BLOG" />
   <div class="blog-list-page">
     <BlogControls

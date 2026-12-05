@@ -29,38 +29,36 @@ const footerLinks = navItems;
     <div class="footer-navigation">
       <nav aria-label={locale === 'ja' ? 'フッターナビゲーション' : 'Footer navigation'}>
         <ul class="footer-links">
-          {
-            footerLinks.map((item) => (
-              <li>
-                <a href={item.href} class="footer-link">
-                  {item.text}
-                </a>
-              </li>
-            ))
-          }
-          <li class="footer-separator" aria-hidden="true">|</li>
+          {footerLinks.map((item) => (
+            <li>
+              <a href={item.href} class="footer-link">
+                {item.text}
+              </a>
+            </li>
+          ))}
+          <li class="footer-separator" aria-hidden="true">
+            |
+          </li>
           <li>
             <div class="footer-languages" aria-label="Language switcher">
-              {
-                languageItems.map((item, index) => (
-                  <>
-                    {index > 0 && <span class="footer-language-separator">|</span>}
-                    <a
-                      href={item.href}
-                      class:list={[
-                        'footer-language-link',
-                        {
-                          'footer-language-link--inactive': item.locale !== locale,
-                        },
-                      ]}
-                      aria-current={item.locale === locale ? 'page' : undefined}
-                      lang={localeMeta[item.locale].htmlLang}
-                    >
-                      {localeMeta[item.locale].label}
-                    </a>
-                  </>
-                ))
-              }
+              {languageItems.map((item, index) => (
+                <>
+                  {index > 0 && <span class="footer-language-separator">|</span>}
+                  <a
+                    href={item.href}
+                    class:list={[
+                      'footer-language-link',
+                      {
+                        'footer-language-link--inactive': item.locale !== locale,
+                      },
+                    ]}
+                    aria-current={item.locale === locale ? 'page' : undefined}
+                    lang={localeMeta[item.locale].htmlLang}
+                  >
+                    {localeMeta[item.locale].label}
+                  </a>
+                </>
+              ))}
             </div>
           </li>
         </ul>

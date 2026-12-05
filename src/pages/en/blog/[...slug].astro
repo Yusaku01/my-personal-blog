@@ -58,49 +58,45 @@ const estimatedReadingTimeMinutes = getEstimatedReadingTimeMinutes(post.body ?? 
         <article>
           <!-- 1. Title -->
           <h1 class="blog-article-title">{post.data.title}</h1>
-          {
-            isFallbackJapanesePost && (
-              <p class="blog-article-language-notice">
-                This article is currently available only in Japanese, so the Japanese version is
-                shown here.
-              </p>
-            )
-          }
+          {isFallbackJapanesePost && (
+            <p class="blog-article-language-notice">
+              This article is currently available only in Japanese, so the Japanese version is shown
+              here.
+            </p>
+          )}
 
           <!-- 2. Thumbnail Image -->
-          {
-            post.data.image && (
-              <div class="blog-article-thumbnail">
-                <Image
-                  src={post.data.image}
-                  alt={post.data.title}
-                  class="blog-article-thumbnail-image"
-                  widths={[640, 960, 1280]}
-                  sizes="(max-width: 768px) 100vw, 768px"
-                  loading="eager"
-                  fetchpriority="high"
-                />
-              </div>
-            )
-          }
+          {post.data.image && (
+            <div class="blog-article-thumbnail">
+              <Image
+                src={post.data.image}
+                alt={post.data.title}
+                class="blog-article-thumbnail-image"
+                widths={[640, 960, 1280]}
+                sizes="(max-width: 768px) 100vw, 768px"
+                loading="eager"
+                fetchpriority="high"
+              />
+            </div>
+          )}
 
           <!-- 3. Tags -->
-          {
-            post.data.tags && post.data.tags.length > 0 && (
-              <div class="blog-article-tags">
-                <div class="blog-article-tag-list">
-                  {post.data.tags.map((tag) => (
-                    <span class="blog-article-tag">{tag}</span>
-                  ))}
-                </div>
+          {post.data.tags && post.data.tags.length > 0 && (
+            <div class="blog-article-tags">
+              <div class="blog-article-tag-list">
+                {post.data.tags.map((tag) => (
+                  <span class="blog-article-tag">{tag}</span>
+                ))}
               </div>
-            )
-          }
+            </div>
+          )}
 
           <!-- 4. Publish Date and Reading Time -->
           <div class="blog-article-meta">
             <span class="blog-article-meta-item">
-              <span class="blog-article-meta-icon ui-icon ui-icon--calendar" aria-hidden="true"
+              <span
+                class="blog-article-meta-icon ui-icon ui-icon--calendar"
+                aria-hidden="true"
               ></span>
               <span>{formatPublishDate(post.data.publishDate)}</span>
             </span>

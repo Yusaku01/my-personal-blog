@@ -8,7 +8,9 @@ interface Props {
 const { title, className = '', marginBottom = 'md' } = Astro.props;
 ---
 
-<h2 class:list={['section-heading', className]} data-margin-bottom={marginBottom}>{title}</h2>
+<h2 class:list={['section-heading', className]} data-margin-bottom={marginBottom}>
+  {title}
+</h2>
 
 <style>
   .section-heading {

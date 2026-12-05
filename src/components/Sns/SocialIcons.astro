@@ -62,29 +62,27 @@ if ((order?.length ?? 0) > 0) {
   class:list={['social-icons', `social-icons--${variant}`, className]}
   data-force-theme={forceTheme}
 >
-  {
-    filtered.map((social) => (
-      <a
-        href={social.url}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={social.name}
-        class="social-icons__link"
-        data-social={social.name}
-      >
-        <img
-          src={social.iconLight}
-          alt={social.name}
-          data-dark-src={social.iconDark}
-          data-light-src={social.iconLight}
-          class="social-icons__image"
-          width="28"
-          height="28"
-          loading="lazy"
-        />
-      </a>
-    ))
-  }
+  {filtered.map((social) => (
+    <a
+      href={social.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={social.name}
+      class="social-icons__link"
+      data-social={social.name}
+    >
+      <img
+        src={social.iconLight}
+        alt={social.name}
+        data-dark-src={social.iconDark}
+        data-light-src={social.iconLight}
+        class="social-icons__image"
+        width="28"
+        height="28"
+        loading="lazy"
+      />
+    </a>
+  ))}
 </div>
 
 <style>

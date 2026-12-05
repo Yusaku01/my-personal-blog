@@ -42,66 +42,60 @@ const publishDateObj = new Date(publishDate);
     target={isExternal ? '_blank' : '_self'}
     rel={isExternal ? 'noopener noreferrer' : undefined}
   >
-    {
-      thumbnail && (
-        <div class="post-card__image-frame">
-          {isExternal && typeof thumbnail === 'string' ? (
-            <img
-              src={thumbnail}
-              alt={title}
-              width="600"
-              height="315"
-              class="post-card__image"
-              loading={shouldLazyLoad ? 'lazy' : 'eager'}
-              fetchpriority={fetchPriority}
-              decoding="async"
-              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-            />
-          ) : !isExternal && typeof thumbnail !== 'string' ? (
-            <Image
-              src={thumbnail}
-              alt={title}
-              width={600}
-              height={315}
-              fit="cover"
-              class="post-card__image"
-              loading={shouldLazyLoad ? 'lazy' : 'eager'}
-              fetchpriority={fetchPriority}
-              decoding="async"
-              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-              position="center"
-            />
-          ) : null}
-          <div class="post-card__overlay">
-            <span class="post-card__read-label">{uiText.blog.readArticle[locale]}</span>
-          </div>
+    {thumbnail && (
+      <div class="post-card__image-frame">
+        {isExternal && typeof thumbnail === 'string' ? (
+          <img
+            src={thumbnail}
+            alt={title}
+            width="600"
+            height="315"
+            class="post-card__image"
+            loading={shouldLazyLoad ? 'lazy' : 'eager'}
+            fetchpriority={fetchPriority}
+            decoding="async"
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+          />
+        ) : !isExternal && typeof thumbnail !== 'string' ? (
+          <Image
+            src={thumbnail}
+            alt={title}
+            width={600}
+            height={315}
+            fit="cover"
+            class="post-card__image"
+            loading={shouldLazyLoad ? 'lazy' : 'eager'}
+            fetchpriority={fetchPriority}
+            decoding="async"
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+            position="center"
+          />
+        ) : null}
+        <div class="post-card__overlay">
+          <span class="post-card__read-label">{uiText.blog.readArticle[locale]}</span>
         </div>
-      )
-    }
+      </div>
+    )}
     <div class="post-card__content">
       <h2 class="post-card__title">{title}</h2>
       <div class="post-card__details">
         <time datetime={publishDateObj.toISOString()} class="post-card__date">
           {formatPublishDate(publishDateObj)}
           {isExternal && platform && ` ${platform} ${uiText.blog.externalPostSuffix[locale]}`}
-          {
-            isExternal && (
-              <span
-                class="ui-icon ui-icon--external post-card__external-icon"
-                aria-label={uiText.blog.externalLinkLabel[locale]}
-              />
-            )
-          }
+          {isExternal && (
+            <span
+              class="ui-icon ui-icon--external post-card__external-icon"
+              aria-label={uiText.blog.externalLinkLabel[locale]}
+            />
+          )}
         </time>
-        {
-          showTags && tags.length > 0 && (
-            <div class="post-card__tags">
-              {tags.map((tag) => (
-                <span class="post-card__tag">{tag}</span>
-              ))}
-            </div>
-          )
-        }
+        {showTags && tags.length > 0 && (
+          <div class="post-card__tags">
+            {tags.map((tag) => (
+              <span class="post-card__tag">{tag}</span>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   </a>

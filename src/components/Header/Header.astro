@@ -29,50 +29,49 @@ const isActiveLink = (href: string) => {
 <header id="header" class="site-header">
   <div class="header-container">
     <div class="header-bar">
-      <a href={localizedPath('/', locale)} class="header-brand"> SAKUSPACE </a>
+      <a href={localizedPath('/', locale)} class="header-brand">
+        {' '}
+        SAKUSPACE{' '}
+      </a>
 
       <nav class="header-nav">
         <!-- デスクトップナビゲーション -->
         <div class="header-desktop-links">
-          {
-            navItems.map((item) => {
-              const isActive = isActiveLink(item.href);
-              const customClasses = `nav-link ${isActive ? 'nav-link-active' : 'nav-link-hoverable'}`;
+          {navItems.map((item) => {
+            const isActive = isActiveLink(item.href);
+            const customClasses = `nav-link ${isActive ? 'nav-link-active' : 'nav-link-hoverable'}`;
 
-              return (
-                <a
-                  href={item.href}
-                  class={customClasses}
-                  aria-current={isActive ? 'page' : undefined}
-                >
-                  {item.text}
-                </a>
-              );
-            })
-          }
+            return (
+              <a
+                href={item.href}
+                class={customClasses}
+                aria-current={isActive ? 'page' : undefined}
+              >
+                {item.text}
+              </a>
+            );
+          })}
         </div>
 
         <div class="header-languages" aria-label="Language switcher">
-          {
-            languageItems.map((item, index) => (
-              <>
-                {index > 0 && <span class="header-language-separator">|</span>}
-                <a
-                  href={item.href}
-                  class:list={[
-                    'header-language-link',
-                    {
-                      'header-language-link--inactive': item.locale !== locale,
-                    },
-                  ]}
-                  aria-current={item.locale === locale ? 'page' : undefined}
-                  lang={localeMeta[item.locale].htmlLang}
-                >
-                  {localeMeta[item.locale].label}
-                </a>
-              </>
-            ))
-          }
+          {languageItems.map((item, index) => (
+            <>
+              {index > 0 && <span class="header-language-separator">|</span>}
+              <a
+                href={item.href}
+                class:list={[
+                  'header-language-link',
+                  {
+                    'header-language-link--inactive': item.locale !== locale,
+                  },
+                ]}
+                aria-current={item.locale === locale ? 'page' : undefined}
+                lang={localeMeta[item.locale].htmlLang}
+              >
+                {localeMeta[item.locale].label}
+              </a>
+            </>
+          ))}
         </div>
 
         <!-- モバイルメニューボタン -->
@@ -109,42 +108,38 @@ const isActiveLink = (href: string) => {
       </button>
       <div class="mobile-menu-content">
         <div class="mobile-menu-links">
-          {
-            navItems.map((item) => (
+          {navItems.map((item) => (
+            <a
+              href={item.href}
+              class:list={[
+                'mobile-menu-link',
+                { 'mobile-menu-link--active': isActiveLink(item.href) },
+              ]}
+            >
+              {item.text}
+            </a>
+          ))}
+        </div>
+        <div class="mobile-menu-languages" aria-label="Language switcher">
+          {languageItems.map((item, index) => (
+            <>
+              {index > 0 && <span class="header-language-separator">|</span>}
               <a
                 href={item.href}
                 class:list={[
-                  'mobile-menu-link',
-                  { 'mobile-menu-link--active': isActiveLink(item.href) },
+                  'mobile-menu-language-link',
+                  {
+                    'mobile-menu-language-link--active': item.locale === locale,
+                    'header-language-link--inactive': item.locale !== locale,
+                  },
                 ]}
+                aria-current={item.locale === locale ? 'page' : undefined}
+                lang={localeMeta[item.locale].htmlLang}
               >
-                {item.text}
+                {localeMeta[item.locale].label}
               </a>
-            ))
-          }
-        </div>
-        <div class="mobile-menu-languages" aria-label="Language switcher">
-          {
-            languageItems.map((item, index) => (
-              <>
-                {index > 0 && <span class="header-language-separator">|</span>}
-                <a
-                  href={item.href}
-                  class:list={[
-                    'mobile-menu-language-link',
-                    {
-                      'mobile-menu-language-link--active': item.locale === locale,
-                      'header-language-link--inactive': item.locale !== locale,
-                    },
-                  ]}
-                  aria-current={item.locale === locale ? 'page' : undefined}
-                  lang={localeMeta[item.locale].htmlLang}
-                >
-                  {localeMeta[item.locale].label}
-                </a>
-              </>
-            ))
-          }
+            </>
+          ))}
         </div>
         <div class="mobile-menu-socials">
           <p class="mobile-menu-follow">{uiText.menu.follow}</p>
