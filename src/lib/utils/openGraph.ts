@@ -1,3 +1,5 @@
+import { decodeHTML } from 'entities';
+
 export type OpenGraphData = {
   title?: string;
   description?: string;
@@ -12,45 +14,15 @@ const ATTRIBUTE_PATTERN = /([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"
 const TITLE_PATTERN = /<title\b[^>]*>([\s\S]*?)<\/title>/i;
 const CHARSET_PATTERN = /charset\s*=\s*["']?([\w-]+)/i;
 
-const NAMED_ENTITIES: Record<string, string> = {
-  amp: '&',
-  lt: '<',
-  gt: '>',
-  quot: '"',
-  apos: "'",
-  nbsp: ' ',
-  hellip: '…',
-  mdash: '—',
-  ndash: '–',
-  lsquo: '‘',
-  rsquo: '’',
-  ldquo: '“',
-  rdquo: '”',
-  laquo: '«',
-  raquo: '»',
-  middot: '·',
-  bull: '•',
-  copy: '©',
-  reg: '®',
-  trade: '™',
-  yen: '¥',
-};
+const NON_METADATA_MARKUP_PATTERN =
+  /<!--[\s\S]*?-->|<(script|style|noscript|template|svg)\b[\s\S]*?<\/\1\s*>/gi;
+const HTML_CONTENT_TYPE_PATTERN = /^\s*(?:text\/html|application\/xhtml\+xml)\b/i;
+const MAX_HTML_BYTES = 2 * 1024 * 1024;
 
-const decodeHtmlEntities = (value: string) =>
-  value.replace(/&(#x[\da-f]+|#\d+|[a-z]+);/gi, (match, entity: string) => {
-    if (entity.startsWith('#')) {
-      const isHex = entity[1] === 'x' || entity[1] === 'X';
-      const codePoint = Number.parseInt(entity.slice(isHex ? 2 : 1), isHex ? 16 : 10);
-      return Number.isInteger(codePoint) && codePoint >= 0 && codePoint <= 0x10ffff
-        ? String.fromCodePoint(codePoint)
-        : match;
-    }
-
-    return NAMED_ENTITIES[entity.toLowerCase()] ?? match;
-  });
+const stripNonMetadataMarkup = (html: string) => html.replace(NON_METADATA_MARKUP_PATTERN, '');
 
 const normalizeText = (value: string | undefined) => {
-  const normalized = value ? decodeHtmlEntities(value).replace(/\s+/g, ' ').trim() : '';
+  const normalized = value ? decodeHTML(value).replace(/\s+/g, ' ').trim() : '';
   return normalized === '' ? undefined : normalized;
 };
 
@@ -73,9 +45,9 @@ const collectFirstMetaContentByKey = (html: string) => {
   for (const [, attributeSource] of html.matchAll(META_TAG_PATTERN)) {
     const attributes = parseAttributes(attributeSource);
     const key = (attributes.get('property') ?? attributes.get('name'))?.toLowerCase();
-    const content = attributes.get('content');
+    const content = normalizeText(attributes.get('content'));
 
-    if (key && content !== undefined && !metaContent.has(key)) {
+    if (key && content && !metaContent.has(key)) {
       metaContent.set(key, content);
     }
   }
@@ -95,11 +67,12 @@ const resolveUrl = (value: string | undefined, baseUrl: string | undefined) => {
   }
 };
 
-export const parseOpenGraph = (html: string, baseUrl?: string): OpenGraphData => {
+export const parseOpenGraph = (rawHtml: string, baseUrl?: string): OpenGraphData => {
+  const html = stripNonMetadataMarkup(rawHtml);
   const meta = collectFirstMetaContentByKey(html);
   const pick = (...keys: string[]) => {
     for (const key of keys) {
-      const value = normalizeText(meta.get(key));
+      const value = meta.get(key);
       if (value) {
         return value;
       }
@@ -128,7 +101,37 @@ const createDecoder = (label: string | undefined) => {
   }
 };
 
-const decodeHtmlWithDeclaredCharset = (bytes: ArrayBuffer, contentType: string | null) => {
+const readBodyUpTo = async (response: Response, maxBytes: number) => {
+  if (!response.body) {
+    return new Uint8Array();
+  }
+
+  const chunks: Uint8Array[] = [];
+  let receivedBytes = 0;
+  const reader = response.body.getReader();
+
+  while (receivedBytes < maxBytes) {
+    const { done, value } = await reader.read();
+    if (done) {
+      break;
+    }
+    chunks.push(value);
+    receivedBytes += value.byteLength;
+  }
+
+  await reader.cancel();
+  const body = new Uint8Array(Math.min(receivedBytes, maxBytes));
+  let offset = 0;
+  for (const chunk of chunks) {
+    const fitting = chunk.subarray(0, body.byteLength - offset);
+    body.set(fitting, offset);
+    offset += fitting.byteLength;
+  }
+
+  return body;
+};
+
+const decodeHtmlWithDeclaredCharset = (bytes: Uint8Array, contentType: string | null) => {
   const headerCharset = contentType?.match(CHARSET_PATTERN)?.[1];
   if (headerCharset) {
     return createDecoder(headerCharset).decode(bytes);
@@ -151,9 +154,15 @@ export const fetchOpenGraph = async (
     throw new Error(`Failed to fetch ${url}: ${response.status}`);
   }
 
+  const contentType = response.headers.get('content-type');
+  if (contentType && !HTML_CONTENT_TYPE_PATTERN.test(contentType)) {
+    await response.body?.cancel();
+    return {};
+  }
+
   const html = decodeHtmlWithDeclaredCharset(
-    await response.arrayBuffer(),
-    response.headers.get('content-type')
+    await readBodyUpTo(response, MAX_HTML_BYTES),
+    contentType
   );
   return parseOpenGraph(html, response.url || url);
 };

@@ -31,6 +31,36 @@ describe('parseOpenGraph', () => {
       image: { url: 'https://cdn.example.com/x.png', alt: undefined },
     });
   });
+
+  it('ignores metadata inside comments, scripts and inline SVG', () => {
+    const html = `
+      <!-- <meta property="og:title" content="Commented out"> -->
+      <script>const tag = '<meta property="og:description" content="From script">';</script>
+      <meta name="description" content="Real description">
+      <body><svg><title>Icon title</title></svg></body>
+    `;
+
+    expect(parseOpenGraph(html)).toEqual({
+      title: undefined,
+      description: 'Real description',
+      image: undefined,
+    });
+  });
+
+  it('skips empty tags so that a later non-empty tag still applies', () => {
+    const html = `
+      <meta property="og:title" content="  ">
+      <meta property="og:title" content="Second title">
+    `;
+
+    expect(parseOpenGraph(html).title).toBe('Second title');
+  });
+
+  it('decodes every named HTML entity and legacy numeric references', () => {
+    const html = '<meta property="og:title" content="A &times; B &rarr; caf&eacute; &#151; end">';
+
+    expect(parseOpenGraph(html).title).toBe('A × B → café — end');
+  });
 });
 
 describe('fetchOpenGraph', () => {
@@ -56,6 +86,40 @@ describe('fetchOpenGraph', () => {
     );
 
     await expect(fetchOpenGraph('https://example.jp/')).resolves.toMatchObject({ title: '日本語' });
+  });
+
+  it('does not read bodies that are not HTML documents', async () => {
+    const body = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        controller.enqueue(new Uint8Array(1024));
+      },
+    });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(body, { headers: { 'content-type': 'application/pdf' } }))
+    );
+
+    await expect(fetchOpenGraph('https://example.com/file.pdf')).resolves.toEqual({});
+  });
+
+  it('stops reading oversized documents after the size limit', async () => {
+    const head = new TextEncoder().encode('<meta property="og:title" content="Large page">');
+    let enqueuedChunks = 0;
+    const body = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        controller.enqueue(enqueuedChunks === 0 ? head : new Uint8Array(64 * 1024).fill(0x20));
+        enqueuedChunks += 1;
+      },
+    });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(body, { headers: { 'content-type': 'text/html' } }))
+    );
+
+    await expect(fetchOpenGraph('https://example.com/large')).resolves.toMatchObject({
+      title: 'Large page',
+    });
+    expect(enqueuedChunks).toBeLessThan(64);
   });
 
   it('rejects unsuccessful responses', async () => {

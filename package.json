@@ -44,6 +44,7 @@
     "@resvg/resvg-js": "2.6.2",
     "astro": "7.4.13",
     "budoux": "0.10.4",
+    "entities": "9.0.0",
     "remark-directive": "4.0.0",
     "satori": "0.63.2",
     "sharp": "0.35.5",
