@@ -5,11 +5,8 @@ interface Props {
   class?: string;
   variant?: 'default' | 'minimal';
   networks?: string[];
-  /** 表示対象を限定 */
   include?: string[];
-  /** 表示対象から除外 */
   exclude?: string[];
-  /** 表示順を上書き（未指定はデータ順） */
   order?: string[];
   forceTheme?: 'light' | 'dark';
 }
@@ -24,7 +21,6 @@ const {
   forceTheme,
 } = Astro.props;
 
-// 単一ソース
 const profileEntry = await getEntry('profile', 'main');
 
 if (!profileEntry) {
@@ -33,28 +29,18 @@ if (!profileEntry) {
 
 const allLinks = profileEntry.data.socialLinks;
 
-// include/networks → 絞り込み対象
 const includeSet = new Set((include ?? networks ?? allLinks.map((s) => s.name)) as string[]);
 let filtered = allLinks.filter((s) => includeSet.has(s.name));
 
-// exclude 適用
 if ((exclude?.length ?? 0) > 0) {
   const ex = new Set(exclude);
   filtered = filtered.filter((s) => !ex.has(s.name));
 }
 
-// order 指定がある場合はそれに従って並び替え（未指定は元順を維持）
-if ((order?.length ?? 0) > 0) {
-  const idx = new Map(order!.map((name, i) => [name, i] as const));
-  filtered = filtered
-    .map((s, i) => ({ s, i }))
-    .sort((a, b) => {
-      const ai = idx.has(a.s.name) ? (idx.get(a.s.name) as number) : Number.POSITIVE_INFINITY;
-      const bi = idx.has(b.s.name) ? (idx.get(b.s.name) as number) : Number.POSITIVE_INFINITY;
-      if (ai !== bi) return ai - bi;
-      return a.i - b.i; // 未指定同士は元の順序
-    })
-    .map(({ s }) => s);
+if (order && order.length > 0) {
+  const orderRank = new Map(order.map((name, rank) => [name, rank]));
+  const rankOf = (name: string) => orderRank.get(name) ?? order.length;
+  filtered = filtered.toSorted((a, b) => rankOf(a.name) - rankOf(b.name));
 }
 ---
 
@@ -139,7 +125,6 @@ if ((order?.length ?? 0) > 0) {
 </style>
 
 <script is:inline>
-  // Scope everything in an IIFE to avoid redeclaration across reruns.
   (() => {
     const updateIcons = () => {
       const isDark = document.documentElement.classList.contains('dark');
@@ -160,7 +145,6 @@ if ((order?.length ?? 0) > 0) {
     document.addEventListener('astro:after-swap', updateIcons);
     window.addEventListener('themechange', updateIcons);
 
-    // Run once on first evaluation
     updateIcons();
   })();
 </script>

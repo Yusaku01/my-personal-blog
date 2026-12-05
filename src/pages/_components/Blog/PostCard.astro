@@ -23,8 +23,8 @@ const {
   locale = 'ja',
 } = Astro.props as PostCardProps;
 
-// 最初の8枚はlazyしない・1枚目のみfetchpriorityをhighに
-const shouldLazyLoad = index !== undefined && index >= 8;
+const EAGERLY_LOADED_CARD_COUNT = 8;
+const shouldLazyLoad = index !== undefined && index >= EAGERLY_LOADED_CARD_COUNT;
 const fetchPriority = index === 0 ? 'high' : undefined;
 
 const publishDateObj = new Date(publishDate);
