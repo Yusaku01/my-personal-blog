@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import satori from 'satori';
 import { Resvg } from '@resvg/resvg-js';
 import { loadDefaultJapaneseParser } from 'budoux';
-import matter from 'gray-matter';
+import { parse as parseYaml } from 'yaml';
 
 /**
  * @typedef {{ type: string; props: Record<string, any> & { children?: any } }} OgpNode
@@ -25,6 +25,15 @@ import matter from 'gray-matter';
  */
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+const FRONTMATTER_PATTERN = /^\uFEFF?---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/;
+
+/** @type {FrontmatterParser} */
+const parseFrontmatter = (source) => {
+  const match = source.match(FRONTMATTER_PATTERN);
+  const data = match ? parseYaml(match[1]) : undefined;
+  return { data: data && typeof data === 'object' ? data : {} };
+};
 const projectRoot = path.join(__dirname, '..');
 const defaultContentDir = path.join(projectRoot, 'src', 'content', 'blog');
 const defaultOutputDir = path.join(projectRoot, 'public', 'images', 'ogp');
@@ -293,7 +302,7 @@ export async function getBlogEntries({
   contentDir = defaultContentDir,
   readdirImpl = readdir,
   readFileImpl = readFile,
-  matterImpl = matter,
+  matterImpl = parseFrontmatter,
   logger = console,
 } = {}) {
   try {

@@ -44,12 +44,12 @@
     "@resvg/resvg-js": "2.6.2",
     "astro": "7.4.13",
     "budoux": "0.10.4",
-    "gray-matter": "4.0.3",
     "remark-directive": "4.0.0",
     "satori": "0.63.2",
     "sharp": "0.35.5",
     "somenflow": "0.1.0-alpha.5",
-    "unist-util-visit": "5.2.0"
+    "unist-util-visit": "5.2.0",
+    "yaml": "2.9.1"
   },
   "devDependencies": {
     "@astrojs/compiler-rs": "0.5.3",
