@@ -2,7 +2,7 @@ import { getCollection } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
 import { getQiitaPosts } from '../api-clients/qiita';
 import { getZennPosts, getZennScraps } from '../api-clients/zenn';
-import type { Post, SearchablePost } from '../../types/index';
+import type { Post, SearchablePost } from './types';
 import { buildBlogSearchText } from './search';
 import { buildSearchIndexEntries, type SearchIndexEntry } from './searchIndex';
 import { defaultLocale, locales, localizedPath, type Locale } from '../i18n';

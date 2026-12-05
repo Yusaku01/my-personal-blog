@@ -1,5 +1,5 @@
 import type { Locale } from '../i18n';
-import type { Post } from '../../types';
+import type { Post } from './types';
 
 type RelatedPostCard = Pick<Post, 'url' | 'title' | 'excerpt' | 'publishDate'>;
 

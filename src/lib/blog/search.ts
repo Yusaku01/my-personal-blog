@@ -1,4 +1,4 @@
-import type { PostSource } from '../../types';
+import type { PostSource } from './types';
 
 export type BlogSearchEntry = {
   url: string;

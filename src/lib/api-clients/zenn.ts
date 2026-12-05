@@ -1,4 +1,4 @@
-import { type ExternalPost } from '../../types/index';
+import { type ExternalPost } from '../blog/types';
 import { getOGPImage } from '../utils/ogp';
 import { createCachedFeedLoader } from './feedCache';
 

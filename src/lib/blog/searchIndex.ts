@@ -1,4 +1,4 @@
-import type { SearchablePost } from '../../types';
+import type { SearchablePost } from './types';
 import type { BlogSearchEntry } from './search';
 
 export type SearchIndexEntry = BlogSearchEntry & {
