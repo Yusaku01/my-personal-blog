@@ -186,9 +186,7 @@ overrides:
   lodash: 4.18.1
   yaml-language-server>ajv: 8.18.0
   ajv>fast-uri: 3.1.9
-  cheerio>undici: 7.30.1
   express-rate-limit>ip-address: 10.3.1
-  jsdom>undici: 8.13.1
   miniflare>undici: 7.30.1
   unifont>undici: 8.13.1
   source-map-js: 1.2.2
