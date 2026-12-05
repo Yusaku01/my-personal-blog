@@ -3,8 +3,8 @@ export const prerender = true;
 import Layout from '../layouts/Layout.astro';
 import HeroSection from '../components/Hero/HeroSection.astro';
 import ProfileAvatar from '../components/Profile/ProfileAvatar.astro';
-import ProfileSection from '../components/Profile/ProfileSection.astro';
-import ProfileTimeline from '../components/Profile/ProfileTimeline.astro';
+import ProfileSection from '@/pages/profile/_components/ProfileSection.astro';
+import ProfileTimeline from '@/pages/profile/_components/ProfileTimeline.astro';
 import { getEntry, render } from 'astro:content';
 import { uiText } from '../lib/i18n';
 

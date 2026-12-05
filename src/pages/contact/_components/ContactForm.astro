@@ -1,6 +1,6 @@
 ---
-import type { ContactActionResult } from '../../lib/contact/contactAction';
-import type { Locale } from '../../lib/i18n';
+import type { ContactActionResult } from '@/lib/contact/contactAction';
+import type { Locale } from '@/lib/i18n';
 
 type ContactFormText = {
   intro: string;
@@ -552,7 +552,7 @@ const messageError = fieldErrors.message?.join(locale === 'ja' ? '、' : ', ');
 </style>
 
 <script>
-  import { installContactFormEnhancements } from '../../lib/contact/formEnhancements';
+  import { installContactFormEnhancements } from '@/lib/contact/formEnhancements';
 
   installContactFormEnhancements();
 </script>

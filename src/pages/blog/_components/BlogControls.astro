@@ -1,8 +1,8 @@
 ---
 import type { SearchablePost } from '@/lib/blog/types';
-import PostCard from './PostCard.astro';
-import { buildBlogTabHref, getInitialBlogSearchState } from '../../lib/blog/search';
-import { localizedPath, uiText, type Locale } from '../../lib/i18n';
+import PostCard from '@/components/Blog/PostCard.astro';
+import { buildBlogTabHref, getInitialBlogSearchState } from '@/lib/blog/search';
+import { localizedPath, uiText, type Locale } from '@/lib/i18n';
 
 interface BlogControlsProps {
   posts: SearchablePost[];
@@ -362,7 +362,7 @@ const searchIndexUrl = localizedPath('/search-index.json', locale);
 </style>
 
 <script>
-  import { installBlogSearch } from '../../lib/blog/searchController';
+  import { installBlogSearch } from '@/lib/blog/searchController';
 
   installBlogSearch();
 </script>

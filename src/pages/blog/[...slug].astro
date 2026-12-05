@@ -3,9 +3,9 @@ export const prerender = true;
 import { render } from 'astro:content';
 import { Image } from 'astro:assets';
 import Layout from '../../layouts/Layout.astro';
-import BlogTableOfContents from '../../components/Blog/BlogTableOfContents.astro';
-import RelatedPosts from '../../components/Blog/RelatedPosts.astro';
-import ShareButtons from '../../components/Sns/ShareButtons.astro';
+import BlogTableOfContents from '@/pages/blog/_components/BlogTableOfContents.astro';
+import RelatedPosts from '@/pages/blog/_components/RelatedPosts.astro';
+import ShareButtons from '@/pages/blog/_components/ShareButtons.astro';
 import { formatPublishDate } from '../../lib/blog/formatPublishDate';
 import { getEstimatedReadingTimeMinutes } from '../../lib/blog/readingTime';
 import { uiText } from '../../lib/i18n';
@@ -959,10 +959,10 @@ const estimatedReadingTimeMinutes = getEstimatedReadingTimeMinutes(post.body ?? 
 </style>
 
 <script>
-  import { bindCodeCopy } from '@/scripts/code-copy';
-  import { bindImageZoom } from '@/scripts/image-zoom';
-  import { bindSomenRegistration } from '@/scripts/somen-register';
-  import { bindTocNavigation } from '@/scripts/toc-navigation';
+  import { bindCodeCopy } from '@/pages/blog/_scripts/code-copy';
+  import { bindImageZoom } from '@/pages/blog/_scripts/image-zoom';
+  import { bindSomenRegistration } from '@/pages/blog/_scripts/somen-register';
+  import { bindTocNavigation } from '@/pages/blog/_scripts/toc-navigation';
 
   bindCodeCopy();
   bindImageZoom();
