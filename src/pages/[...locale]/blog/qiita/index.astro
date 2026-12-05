@@ -1,0 +1,25 @@
+---
+import BlogListPage from '../_components/BlogListPage.astro';
+import { getAllBlogPosts } from '@/lib/blog/posts';
+import { getLocaleStaticPaths, type Locale } from '@/lib/i18n';
+
+export const prerender = true;
+export const transition = { name: 'fade' };
+export const getStaticPaths = getLocaleStaticPaths;
+
+const pageMeta = {
+  ja: {
+    title: 'BLOG（Qiita）| SAKUSPACE',
+    description: 'Qiitaに投稿した記事一覧。最新順でQiita投稿のみを掲載しています。',
+  },
+  en: {
+    title: 'Qiita Posts | SAKUSPACE',
+    description: 'Qiita articles by SAKUSPACE in chronological order.',
+  },
+} satisfies Record<Locale, { title: string; description: string }>;
+
+const { locale } = Astro.props as { locale: Locale };
+const posts = (await getAllBlogPosts(locale)).filter((post) => post.source === 'qiita');
+---
+
+<BlogListPage locale={locale} posts={posts} {...pageMeta[locale]} />

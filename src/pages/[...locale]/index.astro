@@ -1,16 +1,18 @@
 ---
 export const prerender = true;
-import Layout from '../layouts/Layout.astro';
+import Layout from '@/layouts/Layout.astro';
 import HeroSection from '@/pages/_components/Hero/HeroSection.astro';
 import PostCard from '@/pages/_components/Blog/PostCard.astro';
 import ProfileAvatar from '@/pages/_components/Profile/ProfileAvatar.astro';
 import SectionHeading from '@/pages/_components/Section/SectionHeading.astro';
-import { getAllBlogPosts } from '../lib/blog/posts';
-import { localizedPath, uiText } from '../lib/i18n';
+import { getAllBlogPosts } from '@/lib/blog/posts';
+import { getLocaleStaticPaths, localizedPath, uiText, type Locale } from '@/lib/i18n';
 
 export const transition = { name: 'fade' };
 
-const locale = 'ja';
+export const getStaticPaths = getLocaleStaticPaths;
+
+const { locale } = Astro.props as { locale: Locale };
 const allPosts = await getAllBlogPosts(locale);
 
 const POSTS_PER_SECTION = 4;

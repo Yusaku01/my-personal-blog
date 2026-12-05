@@ -229,3 +229,14 @@ export const navItemsForLocale = (locale: Locale) => [
   { href: localizedPath('/profile', locale), text: uiText.nav.profile },
   { href: localizedPath('/contact', locale), text: uiText.nav.contact },
 ];
+
+export const toLocaleParam = (locale: Locale): string | undefined =>
+  locale === defaultLocale ? undefined : locale;
+
+export const parseLocaleParam = (param: string | undefined): Locale | undefined =>
+  param === undefined
+    ? defaultLocale
+    : locales.find((locale) => locale !== defaultLocale && locale === param);
+
+export const getLocaleStaticPaths = () =>
+  locales.map((locale) => ({ params: { locale: toLocaleParam(locale) }, props: { locale } }));

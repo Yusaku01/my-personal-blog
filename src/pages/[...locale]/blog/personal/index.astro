@@ -1,0 +1,26 @@
+---
+import BlogListPage from '../_components/BlogListPage.astro';
+import { getPersonalBlogPosts } from '@/lib/blog/posts';
+import { getLocaleStaticPaths, type Locale } from '@/lib/i18n';
+
+export const prerender = true;
+export const transition = { name: 'fade' };
+export const getStaticPaths = getLocaleStaticPaths;
+
+const pageMeta = {
+  ja: {
+    title: 'BLOG（個人ブログ）| SAKUSPACE',
+    description: 'SAKUSPACEの個人ブログ記事一覧。最新順で個人ブログのみを掲載しています。',
+  },
+  en: {
+    title: 'Personal Blog | SAKUSPACE',
+    description:
+      'Personal SAKUSPACE blog posts in chronological order. English translations are planned, and Japanese posts are shown for now.',
+  },
+} satisfies Record<Locale, { title: string; description: string }>;
+
+const { locale } = Astro.props as { locale: Locale };
+const posts = await getPersonalBlogPosts(locale);
+---
+
+<BlogListPage locale={locale} posts={posts} {...pageMeta[locale]} />

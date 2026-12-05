@@ -17,13 +17,14 @@ Astro・MDX・TypeScript で構築された個人ブログ / ポートフォリ�
 - 依存パッケージの追加・更新時は、`package.json` と `pnpm-workspace.yaml` の override 値を exact pin にし、lockfile を更新する。キャレットなどのバージョン範囲指定を残さない。
 - ルーティングは `src/pages/`、レイアウトは `src/layouts/`、ドメインロジックは `src/lib/` に置く。検索・問い合わせ・外部フィードは既存実装を再利用する。`@/*` は `src/*` のエイリアス。
 - ページファイルは動的ルート（`[...slug]` など）を除き `<ディレクトリ>/index.astro` にする。
+- 日英で共通のページは `src/pages/[...locale]/` に 1 つだけ置き、`getLocaleStaticPaths()`（`src/lib/i18n.ts`）でロケールごとに生成する。ロケールで異なる文言は `Record<Locale, …>` のデータで渡し、テンプレートを複製しない。
 - 複数ページで共有する UI は `src/pages/_components/` に置く。1 つのページ（日英の同一ページを含む）だけで使うコンポーネント・クライアントスクリプトは、そのページのディレクトリの `_components/`・`_scripts/` に置く。型は利用するドメインの `src/lib/<domain>/` に、記事固有の画像は `src/content/blog/images/<slug>/` に置く。
 - テストは対象ファイルの隣に `<対象>.test.ts`（Vitest）または `<対象>.test.mjs`（`node:test`）として置く。
 - 静的な UI は Astro コンポーネントを優先する。クライアントの振る舞いは対象ページの `_scripts/` の既存パターンを確認し、hydration が必要な場合は遅延実行を検討する。
 - CSS Variables と scoped CSS を使用する。共有トークン・CSS reset・Markdown 共通スタイルは `src/styles/global.css` を入口に管理し、固有のスタイルは各 `.astro` に置く。変更は小さなコンポーネント単位で行う。
 - 記事・プロフィールは `src/content/` に置き、frontmatter を `src/content.config.ts` の schema に合わせる。記事ファイル名は kebab-case とし、既存の Markdown / MDX 記法、脚注、装飾を踏襲する。
 - Markdown / MDX の変換を変更する場合は `src/lib/markdown/`、`src/lib/remark/`、`src/lib/rehype/` の既存ルールに合わせる。
-- Cloudflare adapter と `output: 'server'` を使用する。ページごとの事前生成は `prerender` を確認する。問い合わせは `src/pages/contact/index.astro` の `prerender = false` を保ち、`src/lib/contact/` の Turnstile 検証・D1 保存・Email 通知の境界を維持する。
+- Cloudflare adapter と `output: 'server'` を使用する。ページごとの事前生成は `prerender` を確認する。問い合わせは `src/pages/[...locale]/contact/index.astro` の `prerender = false` を保ち、`src/lib/contact/` の Turnstile 検証・D1 保存・Email 通知の境界を維持する。
 - コードと設定ファイルにコメントを書かない。コメントに頼ると設計やコードの改善を妥協しやすいため、意図は命名・型・関数分割・テストで表す。例外は第三者コードのライセンス表記（`/*! ... */`）だけとする。
 - 整形・lint は `.oxfmtrc.json`（oxfmt）と `.oxlintrc.json`（oxlint）に従う。Git hooks は mise が入れる hk（`hk.pkl`）で実行する。コンポーネントは `PascalCase`、関数は `camelCase`、環境変数は `SCREAMING_SNAKE_CASE`。`any` は避け、未使用変数は `_` プレフィックスを使う。
 - シークレットはコミットしない。環境変数は `.env` と `wrangler.jsonc` の `vars` で管理し（一覧は `README.md`）、クライアントに公開する値にだけ `PUBLIC_` プレフィックスを付ける。

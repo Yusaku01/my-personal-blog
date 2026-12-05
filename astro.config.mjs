@@ -11,6 +11,8 @@ import {
 } from './src/lib/markdown/pluginPipelines.ts';
 
 const analyzeBundle = process.env.ANALYZE === 'true';
+const site = 'https://saku-space.com';
+const serverRenderedSitemapPaths = ['/contact/', '/en/contact/'];
 
 const readMetaAttribute = (meta, attributeName) => {
   if (typeof meta !== 'string' || meta.length === 0) {
@@ -47,7 +49,7 @@ const codeFilenameMetaTransformer = {
 };
 
 export default defineConfig({
-  site: 'https://saku-space.com',
+  site,
   cacheDir: './node_modules/.astro',
   experimental: {
     incrementalBuild: true,
@@ -107,6 +109,7 @@ export default defineConfig({
         },
       },
       filter: (page) => !page.includes('/admin/') && !page.includes('/api/'),
+      customPages: serverRenderedSitemapPaths.map((path) => new URL(path, site).href),
     }),
   ],
   i18n: {

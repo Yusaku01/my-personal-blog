@@ -18,7 +18,7 @@ describe('blog search layout contract', () => {
 
   it('applies the blog-only grid variant to the blog results container', async () => {
     const controls = await readFile(
-      path.join(process.cwd(), 'src/pages/blog/_components/BlogControls.astro'),
+      path.join(process.cwd(), 'src/pages/[...locale]/blog/_components/BlogControls.astro'),
       'utf8'
     );
 

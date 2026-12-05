@@ -4,16 +4,26 @@ import Layout from '@/layouts/Layout.astro';
 import HeroSection from '@/pages/_components/Hero/HeroSection.astro';
 import SectionHeading from '@/pages/_components/Section/SectionHeading.astro';
 import { getCollection } from 'astro:content';
-import { uiText } from '@/lib/i18n';
+import { getLocaleStaticPaths, uiText, type Locale } from '@/lib/i18n';
 
 export const transition = { name: 'fade' };
 
-const locale = 'ja';
+export const getStaticPaths = getLocaleStaticPaths;
+
+const pageMeta = {
+  ja: { title: 'FINDS | SAKUSPACE', description: undefined },
+  en: {
+    title: 'Finds | SAKUSPACE',
+    description: 'RSS feeds and articles followed and recommended by SAKUSPACE.',
+  },
+} satisfies Record<Locale, { title: string; description?: string }>;
+
+const { locale } = Astro.props as { locale: Locale };
 const feedEntries = await getCollection('findsFeed');
 const feeds = feedEntries.flatMap((entry) => entry.data.feeds).filter((feed) => feed.enabled);
 ---
 
-<Layout title="FINDS | SAKUSPACE" locale={locale}>
+<Layout title={pageMeta[locale].title} description={pageMeta[locale].description} locale={locale}>
   <HeroSection title="FINDS" />
 
   <div class="finds-page">
