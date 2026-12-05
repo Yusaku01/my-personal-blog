@@ -210,7 +210,7 @@ export async function POST(request: Request) {
 
 ## updateTag
 
-revalidatePath・revalidateTag以外にも、[updateTag](https://nextjs.org/docs/app/api-reference/functions/updateTag) というAPIも存在する。
+revalidatePath・revalidateTag以外にも、[updateTag](https://nextjs.org/docs/app/api-reference/functions/updateTag)というAPIも存在する。
 
 updateTagは、タグ付きキャッシュを**即時失効**させるAPIである。`revalidateTag('tag', 'max')` と異なりstaleを返さず、次の読み取りでfreshデータ取得を待つのが特徴である。  
 公式ブログのNext.js v16リリース（2025年10月21日公開）で `updateTag()(new)`として追加が明記されており、利用前提はNext.js v16以降である。
