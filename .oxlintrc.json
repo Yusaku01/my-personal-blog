@@ -9,7 +9,7 @@
     "node": true,
     "es2024": true
   },
-  "ignorePatterns": ["dist/**", ".astro/**", ".wrangler/**", ".agents/**"],
+  "ignorePatterns": ["dist/**", ".astro/**", ".wrangler/**", ".cloudflare/**", ".agents/**"],
   "rules": {
     "no-unused-vars": [
       "error",

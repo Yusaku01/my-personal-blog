@@ -35,7 +35,7 @@ pnpm run dev
 | `ZENN_API_ENDPOINT`         | Zenn API エンドポイント（既定: `https://zenn.dev/api`）       |
 | `ZENN_USERNAME`             | Zenn 記事・スクラップ取得対象のユーザー名（既定: `saku2323`） |
 
-本番の `vars` と D1・Email・Rate Limiting の binding は [`wrangler.jsonc`](wrangler.jsonc) で管理しています。シークレットはコミットせず、クライアント公開値にだけ `PUBLIC_` を付けます。
+本番の環境変数と D1・Email・Rate Limiting の binding は [`cloudflare.config.ts`](cloudflare.config.ts) で管理しています。`TURNSTILE_SECRET_KEY` はシークレットとして宣言しており、ローカルでは `.env`、本番では Worker のシークレットから読み込みます。シークレットはコミットせず、クライアント公開値にだけ `PUBLIC_` を付けます。
 
 ## コマンド
 
@@ -53,11 +53,11 @@ pnpm run dev
 | `pnpm run db:migrate:local`  | D1 マイグレーションをローカルに適用          |
 | `pnpm run db:migrate:remote` | D1 マイグレーションを本番に適用              |
 
-D1 マイグレーションは Cloudflare CLI（`cf`）で実行します。本番に適用する前に `pnpm exec cf auth login` で認証してください。ローカル適用は開発サーバーと同じ `.wrangler/state` を使います。
+D1 マイグレーションは Cloudflare CLI（`cf`）で実行します。本番に適用する前に `pnpm exec cf auth login` で認証してください。ローカル適用は開発サーバーと同じ `.cloudflare/state` を使います。
 
 ## 構成とデプロイ
 
-`src/pages/[...locale]/` から日本語（プレフィックスなし）と英語（`/en`）のルートを共通生成し、ドメインロジックは `src/lib/`、記事・プロフィール・フィード定義は `src/content/`（スキーマは [`src/content.config.ts`](src/content.config.ts)）に置いています。問い合わせページのみ SSR（`prerender = false`）とし、Cloudflare Workers Builds で `pnpm run build:cloudflare` によりデプロイします。開発ルールや運用方針は [`AGENTS.md`](AGENTS.md) を参照してください。
+`src/pages/[...locale]/` から日本語（プレフィックスなし）と英語（`/en`）のルートを共通生成し、ドメインロジックは `src/lib/`、記事・プロフィール・フィード定義は `src/content/`（スキーマは [`src/content.config.ts`](src/content.config.ts)）に置いています。問い合わせページのみ SSR（`prerender = false`）とし、Cloudflare Workers Builds で `pnpm run build:cloudflare` によりビルドし、`pnpm exec cf deploy --prebuilt` でデプロイします。開発ルールや運用方針は [`AGENTS.md`](AGENTS.md) を参照してください。
 
 ## ライセンス
 

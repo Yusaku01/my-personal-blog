@@ -19,6 +19,7 @@ hk.local.pkl
 .astro-cache/
 .astro-v6-cache/
 .wrangler/
+.cloudflare/
 
 # environment variables
 .env
