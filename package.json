@@ -31,11 +31,11 @@
     "build:with-ogp": "pnpm run generate-ogp && pnpm run build",
     "build:cloudflare": "pnpm run build:with-ogp",
     "analyze": "ANALYZE=true astro build",
-    "db:migrate:local": "cf d1 migrations apply 7cfb9a52-694f-4c2b-aa06-0052e6080186 --local --persist-to .wrangler/state",
+    "db:migrate:local": "cf d1 migrations apply 7cfb9a52-694f-4c2b-aa06-0052e6080186 --local",
     "db:migrate:remote": "cf d1 migrations apply 7cfb9a52-694f-4c2b-aa06-0052e6080186"
   },
   "dependencies": {
-    "@astrojs/cloudflare": "14.4.10",
+    "@astrojs/cloudflare": "15.0.0-beta.6",
     "@astrojs/markdown-remark": "7.3.10",
     "@astrojs/mdx": "8.1.6",
     "@astrojs/rss": "4.0.20",
@@ -75,8 +75,7 @@
     "textlint-rule-preset-japanese": "10.1.0",
     "typescript": "7.1.1-rc",
     "unified": "11.0.5",
-    "vitest": "5.1.2",
-    "wrangler": "4.171.0"
+    "vitest": "5.1.2"
   },
   "description": "このプロジェクトは、Astroを使用して構築された個人ブログサイトです。"
 }
