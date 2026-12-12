@@ -35,14 +35,14 @@
     "db:migrate:remote": "cf d1 migrations apply 7cfb9a52-694f-4c2b-aa06-0052e6080186"
   },
   "dependencies": {
-    "@astrojs/cloudflare": "15.0.0-beta.6",
+    "@astrojs/cloudflare": "15.0.0",
     "@astrojs/markdown-remark": "7.3.10",
     "@astrojs/mdx": "8.1.6",
     "@astrojs/rss": "4.0.20",
     "@astrojs/sitemap": "3.7.7",
     "@fontsource/zen-kaku-gothic-new": "5.3.2",
     "@resvg/resvg-js": "2.6.2",
-    "astro": "7.4.14",
+    "astro": "7.5.1",
     "budoux": "0.10.5",
     "entities": "9.0.0",
     "remark-directive": "4.0.0",
